@@ -1,10 +1,10 @@
 {
   "private": true,
   "scripts": {
-    "dev": "turbo run dev --parallel",
-    "start": "turbo run start --parallel",
-    "dev:client": "pnpm --filter \"client\" run dev",
-    "dev:server": "pnpm --filter \"server\" run dev",
+    "dev": "turbo run dev",
+    "start": "turbo run start",
+    "dev:client": "turbo run dev --filter=client",
+    "dev:server": "turbo run dev --filter=server",
     "prod:client": "pnpm --filter \"client\" run start",
     "prod:server": "pnpm --filter \"server\" run start",
     "build": "turbo run build",
@@ -13,13 +13,21 @@
     "db:seed": "turbo run db:seed",
     "db:generate": "turbo run db:generate",
     "format": "prettier --write \"**/*.{ts,tsx,md}\"",
-    "lint": "turbo run lint",
-    "smoke": "node smoke-test.mjs"
+    "lint": "eslint .",
+    "smoke": "pnpm build && node --test smoke-test.mjs",
+    "type-check": "turbo run type-check",
+    "test": "turbo run test"
   },
   "devDependencies": {
+    "@eslint/js": "^9.32.0",
+    "eslint": "^9.32.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.20",
+    "globals": "^16.3.0",
     "prettier": "^3.2.5",
     "turbo": "^2.6.0",
-    "typescript": "5.9.3"
+    "typescript": "5.9.3",
+    "typescript-eslint": "^8.38.0"
   },
   "engines": {
     "node": ">=24.5.0"

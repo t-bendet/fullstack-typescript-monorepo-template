@@ -1,10 +1,4 @@
 {
   "plugins": ["prettier-plugin-tailwindcss"],
-  "pluginSearchDirs": false,
-  "tailwindAttributes": [
-    "classes",
-    "className",
-    "containerClasses",
-    "spinnerClasses"
-  ]
+  "tailwindAttributes": ["classes", "className", "containerClasses"]
 }

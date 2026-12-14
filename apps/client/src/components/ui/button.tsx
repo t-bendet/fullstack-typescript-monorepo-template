@@ -15,17 +15,12 @@ const buttonVariants = cva(
           "bg-primary-500 text-neutral-100 shadow-xs hover:bg-primary-400 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-50/90",
         outline:
           "border text-neutral-900 border-neutral-900 bg-transparent shadow-xs hover:bg-neutral-900 hover:text-neutral-100 dark:border-neutral-800 dark:bg-neutral-950 dark:hover:bg-neutral-800 dark:hover:text-neutral-50",
-        outlineReversed:
-          "border border-neutral-900 bg-neutral-900 text-neutral-100 shadow-xs hover:bg-transparent hover:text-neutral-900 dark:border-neutral-800 dark:bg-neutral-950 dark:text-neutral-50 dark:hover:bg-neutral-800",
-        destructive:
-          "bg-red-500 text-neutral-50 shadow-xs hover:bg-red-500/90 dark:bg-red-900 dark:text-neutral-50 dark:hover:bg-red-900/90",
         link: "text-neutral-900 text-[15px] opacity-50 underline-offset-4 hover:underline dark:text-neutral-50",
       },
       size: {
         default: "h-12  px-7",
         sm: "h-8 px-3 text-xs",
         lg: "h-12  w-full",
-        icon: "h-9 w-9",
       },
     },
     defaultVariants: {
@@ -35,8 +30,9 @@ const buttonVariants = cva(
   },
 );
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement>,
+interface ButtonProps
+  extends
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean;
 }
@@ -55,4 +51,4 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 );
 Button.displayName = "Button";
 
-export { Button, buttonVariants };
+export { Button };

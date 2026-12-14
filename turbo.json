@@ -1,56 +1,77 @@
 {
   "$schema": "https://turborepo.com/schema.json",
-  "globalDependencies": [".env*"],
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "inputs": ["$TURBO_DEFAULT$"],
+      "outputs": ["dist/**"]
+    },
+    "@repo/database#build": {
       "outputs": ["dist/**", "generated/**"],
-      "env": ["DATABASE_URL"]
+      "dependsOn": ["^build"],
+      "cache": false
+    },
+    "client#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", ".env*"],
+      "env": ["VITE_APP_*"],
+      "outputs": ["dist/**"]
     },
     "dev": {
       "dependsOn": ["^build"],
       "cache": false,
+      "persistent": true,
+      "passThroughEnv": [
+        "VITE_APP_*",
+        "NODE_ENV",
+        "PORT",
+        "DATABASE_URL",
+        "JWT_*",
+        "ALLOWED_ORIGINS"
+      ]
+    },
+    "@repo/database#dev": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "persistent": true
+    },
+    "@repo/domain#dev": {
+      "dependsOn": ["build"],
+      "cache": false,
       "persistent": true
     },
     "start": {
-      "dependsOn": ["^build"],
+      "dependsOn": ["build"],
       "cache": false,
-      "outputs": [],
-      "persistent": true
+      "persistent": true,
+      "passThroughEnv": [
+        "VITE_APP_*",
+        "NODE_ENV",
+        "PORT",
+        "DATABASE_URL",
+        "JWT_*",
+        "ALLOWED_ORIGINS"
+      ]
     },
     "type-check": {
-      "cache": true,
-      "outputs": []
+      "dependsOn": ["^build"]
     },
-    "lint": {
-      "cache": true,
-      "outputs": []
+    "@repo/database#type-check": {
+      "dependsOn": ["build"]
     },
     "db:generate": {
-      "cache": false,
-      "outputs": ["generated/**"],
-      "env": ["DATABASE_URL"]
+      "cache": false
     },
     "db:push": {
       "cache": false,
-      "env": ["DATABASE_URL"]
+      "passThroughEnv": ["DATABASE_URL"]
     },
     "db:seed": {
       "cache": false,
-      "env": ["DATABASE_URL"]
+      "passThroughEnv": ["DATABASE_URL"]
     },
-    "db:deploy": {
-      "cache": false,
-      "env": ["DATABASE_URL"]
-    },
-    "db:setup": {
-      "cache": false,
-      "env": ["DATABASE_URL"]
-    },
-    "db:reset": {
-      "cache": false,
-      "env": ["DATABASE_URL"]
+    "test": {
+      "dependsOn": ["^build"],
+      "cache": false
     }
   }
 }

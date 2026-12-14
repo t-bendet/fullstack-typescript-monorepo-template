@@ -29,18 +29,6 @@ export function MiniCart({ open, onOpenChange }: MiniCartProps) {
   const updateCartItem = useUpdateCartItem();
   const removeFromCart = useRemoveFromCart();
 
-  const handleUpdateQuantity = (
-    productId: string,
-    cartItemId: string,
-    quantity: number,
-  ) => {
-    updateCartItem.mutate({ productId, cartItemId, quantity });
-  };
-
-  const handleRemove = (productId: string, cartItemId: string) => {
-    removeFromCart.mutate({ productId, cartItemId });
-  };
-
   const isUpdating = updateCartItem.isPending || removeFromCart.isPending;
 
   return (
@@ -49,7 +37,7 @@ export function MiniCart({ open, onOpenChange }: MiniCartProps) {
         <DrawerHeader>
           <DrawerTitle className="flex items-center gap-2">
             <p className="tracking-600 font-bold uppercase">
-              cart ({cart?.data.itemCount || 0})
+              cart ({cart?.itemCount || 0})
             </p>
           </DrawerTitle>
         </DrawerHeader>
@@ -59,7 +47,7 @@ export function MiniCart({ open, onOpenChange }: MiniCartProps) {
             <div className="flex items-center justify-center py-8">
               <LoadingSpinner size="lg" />
             </div>
-          ) : !cart?.data.items || cart.data.items.length === 0 ? (
+          ) : !cart?.items.length ? (
             <div className="flex flex-col items-center justify-center py-8 text-center">
               <ShoppingCart className="mb-4 h-16 w-16 text-neutral-300" />
               <p className="font-medium text-neutral-600">Your cart is empty</p>
@@ -69,12 +57,14 @@ export function MiniCart({ open, onOpenChange }: MiniCartProps) {
             </div>
           ) : (
             <div>
-              {cart.data.items.map((item) => (
+              {cart.items.map((item) => (
                 <CartItem
                   key={item.id}
                   item={item}
-                  onUpdateQuantity={handleUpdateQuantity}
-                  onRemove={handleRemove}
+                  onUpdateQuantity={(quantity) =>
+                    updateCartItem.mutate({ id: item.id, quantity })
+                  }
+                  onRemove={() => removeFromCart.mutate(item.id)}
                   isUpdating={isUpdating}
                 />
               ))}
@@ -82,22 +72,19 @@ export function MiniCart({ open, onOpenChange }: MiniCartProps) {
           )}
         </div>
 
-        {cart?.data.items && cart.data.items.length > 0 && (
+        {cart && cart.items.length > 0 && (
           <DrawerFooter className="border-t">
             <div className="mb-4 flex items-center justify-between">
               <span className="text-lg font-bold">Subtotal</span>
               <span className="text-lg font-bold">
-                {currencyFormatter(cart.data.subtotal || 0)}
+                {currencyFormatter(cart.subtotal)}
               </span>
             </div>
-            <Link
-              to={paths.checkout.checkout.path}
-              onClick={() => onOpenChange(false)}
-            >
-              <Button variant="accent" className="w-full" size="lg">
+            <Button asChild variant="accent" size="lg">
+              <Link to={paths.checkout} onClick={() => onOpenChange(false)}>
                 Go to Checkout
-              </Button>
-            </Link>
+              </Link>
+            </Button>
             <DrawerClose asChild>
               <Button variant="outline" className="w-full">
                 Continue Shopping

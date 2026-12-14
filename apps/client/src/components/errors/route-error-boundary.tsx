@@ -14,29 +14,24 @@ export function RouteErrorBoundary() {
   let message: string;
 
   if (isRouteErrorResponse(error)) {
-    // React Router Response errors - extract directly without normalization
     statusCode = error.status;
     title = error.statusText || `Error ${statusCode}`;
     message = error.data || "An error occurred";
 
-    // Special case for 404
     if (statusCode === 404) {
       title = "Page Not Found";
       message = "The page you're looking for doesn't exist.";
     }
   } else {
-    // All other errors - normalize first
     const normalizedError = normalizeError(error);
     statusCode = normalizedError.statusCode;
     title = "Request Failed";
     message = normalizedError.message;
 
-    // Special case for NOT_FOUND code
     if (normalizedError.code === ErrorCode.NOT_FOUND) {
       title = "Not Found";
     }
 
-    // Critical error override - don't leak internal details
     if (isCriticalError(normalizedError)) {
       title = "Critical Application Error";
       message = "A critical error occurred. Please try again later.";
@@ -57,9 +52,7 @@ export function RouteErrorBoundary() {
           <Button onClick={() => navigate(-1)} variant="outline">
             Go Back
           </Button>
-          <Button onClick={() => navigate(paths.home.getHref())}>
-            Go Home
-          </Button>
+          <Button onClick={() => navigate(paths.home)}>Go Home</Button>
         </div>
       </div>
     </Container>

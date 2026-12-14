@@ -1,19 +1,10 @@
 import { cn } from "@/lib/cn";
 
-export type TContainerProps = {
+type TContainerProps = {
   children: React.ReactNode;
   classes?: string;
-  clickHandler?: () => void;
 };
 
-export const Container = ({
-  children,
-  classes,
-  clickHandler,
-}: TContainerProps) => {
-  return (
-    <div onClick={clickHandler} className={cn("custom-container", classes)}>
-      {children}
-    </div>
-  );
+export const Container = ({ children, classes }: TContainerProps) => {
+  return <div className={cn("custom-container", classes)}>{children}</div>;
 };

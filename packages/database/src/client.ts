@@ -1,111 +1,70 @@
 import bcrypt from "bcrypt";
-import { PrismaClient } from "../generated/prisma/client.js";
+import { PrismaClient, type Prisma } from "../generated/prisma/client.js";
 
-const hashPassword = async (password: string) => {
-  return await bcrypt.hash(password, 12);
-};
+async function hashPassword(
+  data: Pick<Prisma.UserUpdateInput, "password" | "passwordConfirm">,
+) {
+  const { password } = data;
+  const value = typeof password === "string" ? password : password?.set;
+  if (value === undefined) {
+    if (data.passwordConfirm !== undefined) {
+      throw new Error("Cannot update password confirmation without a password");
+    }
+    return false;
+  }
+  const hash = await bcrypt.hash(value, 12);
+  data.password = hash;
+  data.passwordConfirm = hash;
+  return true;
+}
 
-// Prisma Extensions Use cases:
+async function changePassword(data: Prisma.UserUpdateInput) {
+  if (await hashPassword(data)) data.passwordChangedAt = new Date();
+}
 
-// Input validation before saving to DB
-// Computed fields that should always exist
-// Data transformations that are DB-layer concerns
-
-// Create base client
-const baseClient = new PrismaClient({
+export const prisma = new PrismaClient({
   omit: {
     user: { password: true, passwordConfirm: true, active: true },
   },
-});
-
-const clientWithProductExtensions = baseClient.$extends({
-  name: "productExtensions",
-  model: {},
-});
-
-const fullyExtendedClient = clientWithProductExtensions.$extends({
-  name: "userExtensions",
+}).$extends({
   query: {
     user: {
-      $allOperations(params: any) {
-        const { model: _model, operation, args, query } = params;
-        const findMethods = [
-          "findFirst",
-          "findMany",
-          "findFirstOrThrow",
-          "aggregate",
-          "findUniqueOrThrow",
-          "findUnique",
-          "findMany",
-        ] as const;
-        type FindMethod = (typeof findMethods)[number];
-        let queryArgs = args;
-        if (findMethods.includes(operation as FindMethod)) {
-          queryArgs = {
-            ...args,
-            ...(args.where
-              ? { where: { ...args.where, active: { not: false } } }
-              : {}),
-          };
-        }
-        return query(queryArgs);
-      },
-      // ** user input should be validated before this functions are called
-      async create({ args, query }: any) {
-        const hashedPassword = await hashPassword(args.data.password);
-        args.data.password = hashedPassword;
-        args.data.passwordConfirm = hashedPassword;
-        return query(args);
-      },
-      async update({ args, query }: any) {
-        // if password and password confirm exist ,iit can only be update password route
-        if (args.data.password && args.data.passwordConfirm) {
-          const hashedPassword = await hashPassword(
-            args.data.password as string
-          );
-          args.data.password = hashedPassword;
-          args.data.passwordConfirm = hashedPassword;
-          //*  subtract 1 second, because the JWT can be created faster then saving the document,
-          //* and then the changedPasswordAfter function will fail the auth process
-          args.data.passwordChangedAt = new Date(Date.now() - 1000);
+      async $allOperations({ operation, args, query }) {
+        switch (operation) {
+          case "findUnique":
+          case "findUniqueOrThrow":
+          case "findFirst":
+          case "findFirstOrThrow":
+          case "findMany":
+          case "aggregate":
+          case "count":
+          case "groupBy":
+            args.where = { ...args.where, active: { not: false } };
+            break;
+          case "create":
+            await hashPassword(args.data);
+            break;
+          case "createMany":
+            for (const row of [args.data].flat()) await hashPassword(row);
+            break;
+          case "update":
+          case "updateMany":
+            await changePassword(args.data);
+            break;
+          case "upsert":
+            await hashPassword(args.create);
+            await changePassword(args.update);
+            break;
         }
         return query(args);
       },
-      // *  soft delete all find methods will not return users marked as not active
     },
   },
   model: {
     user: {
-      validatePassword: async function (
-        candidatePassword: string,
-        userPassword: string
-      ) {
-        return await bcrypt.compare(candidatePassword, userPassword);
-      },
-      isPasswordChangedAfter: async function (
-        JWTTimestamp: number,
-        passwordChangedAt: Date
-      ) {
-        if (passwordChangedAt) {
-          const changedTimestamp = parseInt(
-            (passwordChangedAt.getTime() / 1000).toString(),
-            10
-          );
-
-          return JWTTimestamp < changedTimestamp;
-        }
-        // False means NOT changed
-        return false;
+      validatePassword(candidate: string, hash: string) {
+        return bcrypt.compare(candidate, hash);
       },
     },
   },
-  result: {
-    user: {},
-  },
 });
-
-// Export the fully extended client instance
-export const prisma = fullyExtendedClient;
-
-// Export the type derived from the instance
-export type ExtendedPrismaClient = typeof prisma;

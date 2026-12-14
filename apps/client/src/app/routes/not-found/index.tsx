@@ -12,7 +12,7 @@ const NotFoundRoute = () => {
         <p className="text-2xl">
           Sorry, the page you are looking for does not exist.
         </p>
-        <Link to={paths.home.getHref()} replace className="text-primary-500">
+        <Link to={paths.home} replace className="text-primary-500">
           Go to Home
         </Link>
       </div>
@@ -20,4 +20,4 @@ const NotFoundRoute = () => {
   );
 };
 
-export default NotFoundRoute;
+export { NotFoundRoute as Component };

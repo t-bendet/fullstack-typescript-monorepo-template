@@ -1,50 +1,23 @@
-import { getEnv } from "@/config/env";
-import Axios, {
-  AxiosInstance,
-  InternalAxiosRequestConfig,
-  isCancel,
-} from "axios";
+import { API_PREFIX, AppError, ErrorCode } from "@repo/domain";
+import axios, { type AxiosRequestConfig } from "axios";
+import type { z } from "zod";
 
-function authRequestInterceptor(config: InternalAxiosRequestConfig) {
-  if (config.headers) {
-    config.headers.Accept = "application/json";
-  }
+const api = axios.create({
+  baseURL: import.meta.env.VITE_APP_API_URL ?? API_PREFIX,
+  withCredentials: true,
+  headers: { Accept: "application/json" },
+});
 
-  config.withCredentials = true;
-  return config;
-}
-
-let apiInstance: AxiosInstance | null = null;
-
-/**
- * Get or create Axios API client instance.
- * Uses pre-validated environment variables (must call initializeEnv() first).
- */
-export function getApi(): AxiosInstance {
-  if (!apiInstance) {
-    const env = getEnv();
-
-    apiInstance = Axios.create({
-      baseURL: env.API_URL,
-    });
-
-    apiInstance.interceptors.request.use(authRequestInterceptor);
-
-    apiInstance.interceptors.response.use(
-      (response) => {
-        return response;
-      },
-      (error) => {
-        // Don't handle cancelled requests
-        if (isCancel(error)) {
-          return Promise.reject(error);
-        }
-
-        // Throw raw error; let React Query/components handle classification and UI decisions
-        return Promise.reject(error);
-      },
+export async function request<T>(
+  schema: z.ZodType<{ data: T }>,
+  config: AxiosRequestConfig,
+): Promise<T> {
+  if (!api.defaults.baseURL?.trim()) {
+    throw new AppError(
+      "VITE_APP_API_URL cannot be empty.",
+      ErrorCode.INTERNAL_ERROR,
     );
   }
-
-  return apiInstance;
+  const { data } = await api.request<unknown>(config);
+  return schema.parse(data).data;
 }

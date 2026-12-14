@@ -27,14 +27,14 @@ export const Navbar = () => {
             {!isLarge && <NavBarDialog />}
             {isSmall ? (
               <Link
-                to={paths.home.path}
+                to={paths.home}
                 className="hover:*:*:fill-primary-500 focus-visible:*:*:fill-primary-500 max-lg:mr-auto max-lg:pl-11"
               >
                 <HomeIcon />
               </Link>
             ) : (
               <Link
-                to={paths.home.path}
+                to={paths.home}
                 className="hover:*:*:stroke-primary-400 focus-visible:*:*:stroke-primary-500 mr-auto pl-4"
               >
                 <HomeIcon />
@@ -59,9 +59,9 @@ export const Navbar = () => {
                 aria-label="Open cart"
               >
                 <CartIcon title="cart icon" />
-                {cart?.data.itemCount && cart.data.itemCount > 0 ? (
+                {cart && cart.itemCount > 0 ? (
                   <span className="bg-primary-500 absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold text-white">
-                    {cart.data.itemCount}
+                    {cart.itemCount}
                   </span>
                 ) : null}
               </button>

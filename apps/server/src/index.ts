@@ -1,73 +1,54 @@
+import { env } from "./env.js";
 import { prisma } from "@repo/database";
 import figlet from "figlet";
 import app from "./app.js";
-import { env } from "./utils/env.js";
 
-const port = env.PORT;
-
-// Handle synchronous exceptions - must be registered before any async code
-process.on("uncaughtException", (err) => {
-  console.error("UNCAUGHT EXCEPTION! Shutting down...");
-  console.error(err.name, err.message);
-  process.exit(1);
-});
-
-// Connect to database - fail fast if connection fails
-prisma
-  .$connect()
-  .then(() => {
-    if (env.NODE_ENV === "development") {
-      console.log(
-        figlet.textSync(`Mongo connected`, {
+function logStartup(message: string) {
+  console.log(
+    env.NODE_ENV === "development"
+      ? figlet.textSync(message, {
           font: "Ogre",
           horizontalLayout: "controlled smushing",
           verticalLayout: "default",
           width: 100,
           whitespaceBreak: true,
-        }),
-      );
-    } else {
-      console.log("Database connected");
-    }
-  })
-  .catch((err) => {
-    console.error("DATABASE CONNECTION FAILED! Shutting down...");
-    console.error(err);
-    process.exit(1);
-  });
+        })
+      : message,
+  );
+}
 
-const server = app.listen(port, () => {
-  if (env.NODE_ENV === "development") {
-    console.log(
-      figlet.textSync(`Server : port  ${port}`, {
-        font: "Ogre",
-        horizontalLayout: "controlled smushing",
-        verticalLayout: "default",
-        width: 100,
-        whitespaceBreak: true,
-      }),
-    );
-  } else {
-    console.log(`Server listening on port ${port}`);
+try {
+  await prisma.$connect();
+} catch (error) {
+  console.error("Database connection failed", error);
+  process.exit(1);
+}
+logStartup("Database connected");
+
+const server = app.listen(env.PORT, (error) => {
+  if (error) {
+    console.error("Server startup failed", error);
+    shutdown(1);
+    return;
   }
+  logStartup(`Server listening on port ${env.PORT}`);
 });
 
-// Handle unhandled promise rejections
-process.on("unhandledRejection", (err: Error) => {
-  console.error("UNHANDLED REJECTION! Shutting down...");
-  console.error(err.name, err.message);
-  server.close(() => {
-    process.exit(1);
+function shutdown(exitCode: number) {
+  server.close(async () => {
+    try {
+      await prisma.$disconnect();
+    } catch (error) {
+      console.error("Database disconnect failed", error);
+      process.exit(1);
+    }
+    process.exit(exitCode);
   });
-});
+}
 
-// Graceful shutdown for container orchestration (Docker, K8s)
-process.on("SIGTERM", () => {
-  console.log("SIGTERM received. Shutting down gracefully...");
-  server.close(() => {
-    prisma.$disconnect().then(() => {
-      console.log("Process terminated");
-      process.exit(0);
-    });
-  });
+process.once("unhandledRejection", (error) => {
+  console.error("Unhandled rejection", error);
+  shutdown(1);
 });
+process.once("SIGTERM", () => shutdown(0));
+process.once("SIGINT", () => shutdown(0));

@@ -1,29 +1,14 @@
 import { z } from "zod";
+import { SingleItemResponseSchema } from "./common.js";
 import {
-  EmptyResponse,
-  EmptyResponseSchema,
-  SingleItemResponse,
-  SingleItemResponseSchema,
-} from "./common.js";
-import { EmailValidator, NameValidator, PasswordValidator } from "./shared.js";
-import { UserDTO, UserDTOSchema } from "./user.js";
-
-// * ===== RequestSchemas =====
+  PasswordValidator,
+  registration,
+  passwordMismatch,
+  passwordsMatch,
+} from "./shared.js";
 
 export const AuthSignUpRequestSchema = z.object({
-  body: z
-    .object({
-      name: NameValidator("User"),
-      email: EmailValidator,
-      password: PasswordValidator(),
-      passwordConfirm: PasswordValidator("Password confirm"),
-    })
-    .strict()
-    .refine((data) => data.password === data.passwordConfirm, {
-      message: "Password and PasswordConfirm must match!",
-      path: ["passwordConfirm"],
-    })
-    .strict(),
+  body: registration.refine(passwordsMatch, passwordMismatch),
 });
 
 export type AuthSignUpRequest = z.infer<
@@ -31,12 +16,7 @@ export type AuthSignUpRequest = z.infer<
 >;
 
 export const AuthLoginRequestSchema = z.object({
-  body: z
-    .object({
-      email: EmailValidator,
-      password: PasswordValidator(),
-    })
-    .strict(),
+  body: registration.pick({ email: true, password: true }),
 });
 
 export type AuthLoginRequest = z.infer<
@@ -45,41 +25,21 @@ export type AuthLoginRequest = z.infer<
 
 export const AuthUpdatePasswordRequestSchema = z.object({
   body: z
-    .object({
+    .strictObject({
       currentPassword: PasswordValidator("Current Password"),
       password: PasswordValidator("New Password"),
       passwordConfirm: PasswordValidator("New Password Confirm"),
     })
-    .strict()
-    .refine((data) => data.password === data.passwordConfirm, {
-      message: "Password and PasswordConfirm must match!",
-      params: { passwordConfirm: "passwordConfirm" },
-      path: ["password match"],
-    }),
+    .refine(passwordsMatch, passwordMismatch),
 });
 
-export interface AuthUpdateUserPasswordRequest extends z.infer<
+export type AuthUpdateUserPasswordRequest = z.infer<
   typeof AuthUpdatePasswordRequestSchema.shape.body
-> {}
-
-// * =====   Response Schemas & Types ( For Frontend)=====
-
-export const AuthResponseSchema = SingleItemResponseSchema(UserDTOSchema);
-
-export type AuthResponse = SingleItemResponse<UserDTO>;
-
-export const AuthLogoutResponseSchema = EmptyResponseSchema;
-
-export type AuthLogoutResponse = EmptyResponse;
+>;
 
 export const AuthCheckStatusResponseSchema = SingleItemResponseSchema(
-  z
-    .object({
-      isAuthenticated: z.boolean(),
-    })
-    .strict(),
+  z.strictObject({ isAuthenticated: z.boolean() }),
 );
-
-export type AuthCheckStatusResponse = SingleItemResponse<{
-  isAuthenticated: boolean;
-}>;
+export type AuthCheckStatusResponse = z.infer<
+  typeof AuthCheckStatusResponseSchema
+>;

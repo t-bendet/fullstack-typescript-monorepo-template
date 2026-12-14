@@ -1,80 +1,33 @@
 # @repo/database
 
-Shared Prisma client and schema for the Audiophile E-Commerce monorepo.
+This workspace owns the MongoDB schema, the Prisma client and sample data.
 
-## Setup
+## Local setup
 
-1. Copy `.env.example` to `.env` and configure your MongoDB Atlas connection string:
+Copy `.env.example` to `.env` in this package and set `DATABASE_URL` to a MongoDB replica set. Prisma uses transactions for MongoDB writes. Use an isolated development database for sample data.
 
-```
-DATABASE_URL=mongodb+srv://[user]:[password]@[cluster].mongodb.net/[database]?retryWrites=true&w=majority&appName=[appName]
-```
+Run these commands from `packages/database`.
 
-2. Run the appropriate setup command (see below).
+| Command                            | Effect                                                                                                                         |
+| ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| `pnpm db:generate`                 | Generate the TypeScript client without connecting to MongoDB.                                                                  |
+| `pnpm db:push` or `pnpm db:deploy` | Apply the schema and generate the client.                                                                                      |
+| `pnpm db:seed`                     | Insert missing sample users, categories and products. Existing matches by email, category name or product slug are left alone. |
+| `pnpm db:setup`                    | Push the schema and seed the database.                                                                                         |
+| `pnpm db:reset`                    | **Erase the database**, push the schema and seed it. Use only for disposable local data.                                       |
 
-## Scripts
+Sample users include administrators with a shared development password. Keep them out of production.
 
-### Database Commands
+## Build and use
 
-| Command          | Description                   | When to use                                        |
-| ---------------- | ----------------------------- | -------------------------------------------------- |
-| `pnpm db:setup`  | Push schema + generate + seed | **Fresh DB** - First deployment or new environment |
-| `pnpm db:deploy` | Push schema + generate        | **Production** - Schema changes (preserves data)   |
-| `pnpm db:reset`  | Force reset + generate + seed | **Development only** - Wipes all data!             |
+`pnpm build` generates the client, compiles the package and copies the native Prisma engine beside the emitted JavaScript. Build on the target platform. After a build, `pnpm build:watch` recompiles TypeScript changes. Regenerate after editing the schema in `prisma/schema/`.
 
-### Individual Commands
+```ts
+import { prisma } from "@repo/database";
 
-| Command            | Description                                  |
-| ------------------ | -------------------------------------------- |
-| `pnpm db:generate` | Generate Prisma client (with ESM import fix) |
-| `pnpm db:push`     | Sync schema to database                      |
-| `pnpm db:seed`     | Run seed scripts                             |
-| `pnpm studio`      | Open Prisma Studio GUI                       |
-| `pnpm format`      | Format Prisma schema files                   |
-
-### Build Commands
-
-| Command            | Description                           |
-| ------------------ | ------------------------------------- |
-| `pnpm build`       | Generate client + compile TypeScript  |
-| `pnpm build:watch` | Watch mode for TypeScript compilation |
-| `pnpm dev`         | Alias for `db:generate`               |
-
-## Schema Organization
-
-Multi-file schema located in `prisma/schema/`:
-
-```
-prisma/schema/
-├── schema.prisma   # Datasource, generator config
-├── user.prisma     # User model
-├── product.prisma  # Product model
-├── category.prisma # Category model
-└── config.prisma   # App config model
-```
-
-## ESM Import Fix
-
-This package includes a post-generation script (`scripts/fix-prisma-imports-robust.cjs`) that patches Prisma's generated client to add `.js` extensions to imports. This is required because:
-
-- The package uses `"type": "module"` (ESM)
-- Node.js ESM requires explicit file extensions
-- Prisma doesn't add them by default
-
-The script runs automatically after `prisma generate`. See the script file for more details.
-
-## Usage in Other Packages
-
-```typescript
-import { prisma, Prisma } from "@repo/database";
-
-// Use the client
 const users = await prisma.user.findMany();
-
-// Use Prisma types
-type UserWithOrders = Prisma.UserGetPayload<{
-  include: { orders: true };
-}>;
 ```
 
-**Last Updated:** February 10, 2026
+The extended client filters inactive users on user reads and excludes passwords, password confirmations and active flags from the default user result. Direct user writes hash passwords. Validate the password and its confirmation before writing.
+
+**Last updated** December 14, 2026

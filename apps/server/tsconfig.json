@@ -1,23 +1,7 @@
 {
   "extends": "@repo/typescript-config/base.json",
   "compilerOptions": {
-    "rootDir": "src",
-    "outDir": "dist",
-    "skipLibCheck": true,
-    "composite": true
+    "noEmit": true
   },
-  "include": ["src/**/*.ts", "src/**/*.tsx"],
-  "exclude": [
-    "node_modules",
-    "dist",
-    "**/*.test.ts",
-    "src/seed/**",
-    "../../**/node_modules",
-    "../../**/dist",
-    "../../packages/database/generated"
-  ],
-  "references": [
-    { "path": "../../packages/database" },
-    { "path": "../../packages/domain" }
-  ]
+  "include": ["src/**/*.ts", "tsup.config.ts"]
 }

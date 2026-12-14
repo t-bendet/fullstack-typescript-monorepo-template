@@ -1,152 +1,63 @@
-import type { Prisma, User as PrismaUser } from "@repo/database";
 import { z } from "zod";
+import { listQuery, request, SingleItemResponseSchema } from "./common.js";
 import {
-  createRequestSchema,
-  EmptyResponse,
-  EmptyResponseSchema,
-  ListResponse,
-  ListResponseSchema,
-  SingleItemResponse,
-  SingleItemResponseSchema,
-} from "./common.js";
-import {
-  EmailValidator,
   IdValidator,
-  NameValidator,
-  PasswordValidator,
+  registration,
+  profile,
+  passwordsMatch,
+  passwordMismatch,
 } from "./shared.js";
 
-// * ===== Database Type Re-exports (Service Generics )=====
-
-export type User = PrismaUser;
-export type UserCreateInput = Prisma.UserCreateInput;
-export type UserUpdateInput = Prisma.UserUpdateInput;
-export type UserWhereInput = Prisma.UserWhereInput;
-export type UserSelect = Prisma.UserSelect;
-export type UserScalarFieldEnum = Prisma.UserScalarFieldEnum;
-
-// *  ===== Entity Specific Types =====
-
 export const ROLE = ["ADMIN", "USER"] as const;
-export type ROLE = (typeof ROLE)[number];
+const role = z.enum(ROLE);
+export type ROLE = z.infer<typeof role>;
 
-// * =====  Common Schemas =====
+const adminFields = {
+  role: role.optional(),
+  active: z.boolean().optional(),
+  emailVerified: z.boolean().optional(),
+};
 
-export type UserPublicInfo = Omit<
-  User,
-  "password" | "passwordConfirm" | "active"
+export const UserGetMeRequestSchema = request;
+export const UserDeleteMeRequestSchema = request;
+export const UserUpdateMeRequestSchema = request.extend({
+  body: profile.partial(),
+});
+
+const userQuery = listQuery.extend({ role: role.optional() });
+export type UserListQuery = z.infer<typeof userQuery>;
+export const UserGetAllRequestSchema = request.extend({
+  query: userQuery.optional(),
+});
+
+export const UserCreateRequestSchema = request.extend({
+  body: registration
+    .extend(adminFields)
+    .refine(passwordsMatch, passwordMismatch),
+});
+export type UserCreateInput = z.infer<
+  typeof UserCreateRequestSchema.shape.body
 >;
 
-// * ===== RequestSchemas =====
-
-// User Schemas
-
-// GET - Get single user by ID
-export const UserGetMeRequestSchema = createRequestSchema({
-  params: z.object({}).strict(),
+export const UserGetByIdRequestSchema = request.extend({
+  params: z.strictObject({ id: IdValidator("User") }),
 });
 
-// PATCH - Update Me
-
-export const UserUpdateMeRequestSchema = createRequestSchema({
-  params: z.object({}).strict(),
-  body: z
-    .object({
-      name: NameValidator("User").optional(),
-      email: EmailValidator.optional(),
-    })
-    .strict() satisfies z.ZodType<UserUpdateInput>,
+const userUpdate = profile.extend(adminFields).partial();
+export type UserUpdateInput = z.infer<typeof userUpdate>;
+export const UserUpdateByIdRequestSchema = UserGetByIdRequestSchema.extend({
+  body: userUpdate.required({ name: true }),
 });
+export const UserDeleteByIdRequestSchema = UserGetByIdRequestSchema;
 
-// DELETE - Delete Me
-export const UserDeleteMeRequestSchema = createRequestSchema({
-  params: z.object({}).strict(),
+export const UserDTOSchema = profile.extend({
+  id: IdValidator("User"),
+  role,
+  emailVerified: z.boolean(),
+  createdAt: z.coerce.date(),
+  v: z.number(),
 });
-
-// Admin Schemas
-
-// LIST - Get all Users (pagination + filtering) - admin only
-
-export const UserGetAllRequestSchema = createRequestSchema({
-  query: z
-    .object({
-      sort: z.string().optional(),
-      fields: z.string().optional(),
-      page: z.coerce.number().int().positive().optional(),
-      limit: z.coerce.number().int().positive().optional(),
-      role: z.enum(ROLE).optional(),
-    })
-    .optional(),
-});
-
-// CREATE - Create new user - admin only
-export const UserCreateRequestSchema = createRequestSchema({
-  body: z
-    .object({
-      name: NameValidator("User"),
-      email: EmailValidator,
-      password: PasswordValidator(),
-      passwordConfirm: PasswordValidator("Password confirm"),
-      role: z.enum(ROLE).optional(),
-      active: z.boolean().optional(),
-      emailVerified: z.boolean().optional(),
-    })
-    .strict()
-    .refine((data) => data.password === data.passwordConfirm, {
-      message: "Password and PasswordConfirm must match!",
-      params: { passwordConfirm: "passwordConfirm" },
-      path: ["password match"],
-    }) satisfies z.Schema<UserCreateInput>,
-});
-
-// GET - Get single user by ID - admin only
-export const UserGetByIdRequestSchema = createRequestSchema({
-  params: z.object({ id: IdValidator("User") }).strict(),
-});
-
-// UPDATE - Update existing user  admin only
-export const UserUpdateByIdRequestSchema = createRequestSchema({
-  params: z.object({ id: IdValidator("User") }).strict(),
-  body: z
-    .object({
-      name: NameValidator("User"),
-      email: EmailValidator.optional(),
-      role: z.enum(ROLE).optional(),
-      active: z.boolean().optional(),
-      emailVerified: z.boolean().optional(),
-    })
-    .strict() satisfies z.ZodType<UserUpdateInput>,
-});
-
-// DELETE - Delete user by ID
-export const UserDeleteByIdRequestSchema = createRequestSchema({
-  params: z.object({ id: IdValidator("User") }).strict(),
-});
-
-// * =====  DTO Schemas ( base and others if needed)=====
-
-export const UserDTOSchema = z
-  .object({
-    id: IdValidator("User"),
-    name: NameValidator("User"),
-    email: EmailValidator,
-    role: z.enum(ROLE),
-    emailVerified: z.boolean(),
-    createdAt: z.coerce.date(),
-    v: z.number(),
-  })
-  .strict();
-
-// * =====  DTO Types (if needed)=====
 
 export type UserDTO = z.infer<typeof UserDTOSchema>;
-
-// * =====   Response Schemas & Types ( For Frontend)=====
-
-// List response (array + pagination)
-export const UserGetAllResponseSchema = ListResponseSchema(UserDTOSchema);
-export type UserGetAllResponse = ListResponse<UserDTO>;
-
-// GetMe response (single DTO)
 export const UserDTOResponseSchema = SingleItemResponseSchema(UserDTOSchema);
-export type UserDTOResponse = SingleItemResponse<UserDTO>;
+export type UserDTOResponse = z.infer<typeof UserDTOResponseSchema>;

@@ -1,20 +1,12 @@
 {
   "extends": "@repo/typescript-config/base.json",
   "compilerOptions": {
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
-    "target": "ES2022",
     "lib": ["ES2022"],
-    "types": ["node"],
     "rootDir": "src",
     "outDir": "dist/src",
-    "declaration": true,
-    "skipLibCheck": true,
-    "strict": true,
     "composite": true,
-    "disableSourceOfProjectReferenceRedirect": true
+    "tsBuildInfoFile": "dist/tsconfig.tsbuildinfo"
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["dist", "node_modules"],
-  "references": [{ "path": "../database" }]
+  "exclude": ["dist", "node_modules"]
 }

@@ -1,21 +1,41 @@
 import { cn } from "@/lib/cn";
-import { Spinner, type SpinnerProps } from "@/components/ui/spinner";
+
+const sizes = {
+  md: "h-8 w-8",
+  lg: "h-16 w-16",
+  xl: "h-24 w-24",
+};
 
 export default function LoadingSpinner({
-  className,
-  variant = "primary",
   size = "xl",
-}: SpinnerProps) {
+  className,
+}: {
+  size?: keyof typeof sizes;
+  className?: string;
+}) {
   return (
-    <div className={cn("flex items-center justify-center", className)}>
-      <Spinner
-        aria-label="Loading featured product section"
-        variant={variant}
-        size={size}
-        className="text-primary-500"
-      />
-      <p className="sr-only">Loading section...</p>
-      <span className="sr-only">Loading...</span>
+    <div
+      role="status"
+      className={cn(
+        "text-primary-500 flex items-center justify-center",
+        className,
+      )}
+    >
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        className={cn("animate-spin", sizes[size])}
+      >
+        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+      </svg>
+      <span className="sr-only">Loading</span>
     </div>
   );
 }

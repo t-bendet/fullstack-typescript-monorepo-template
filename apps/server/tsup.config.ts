@@ -7,14 +7,6 @@ export default defineConfig({
   outDir: "dist",
   sourcemap: true,
   clean: true,
-  bundle: true,
-  splitting: false,
-  treeshake: true,
-  skipNodeModulesBundle: true,
   platform: "node",
-  external: ["@repo/database", "@repo/domain"],
-  noExternal: [],
-  dts: false, // Skip .d.ts generation to save memory
-  minify: false,
-  shims: false,
+  skipNodeModulesBundle: true,
 });

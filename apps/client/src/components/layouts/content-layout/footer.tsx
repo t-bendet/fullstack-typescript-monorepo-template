@@ -14,7 +14,7 @@ export const Footer = () => {
       <Container classes="before:bg-primary-500 grid gap-y-12 pt-14 pb-10 before:absolute before:top-px before:h-1 before:w-28 before:justify-self-center before:content-[''] md:grid-cols-2 md:gap-y-8 md:text-left md:before:justify-self-start">
         <Link
           className="hover:*:*:fill-primary-500 focus-visible:*:*:fill-primary-500 max-md:mx-auto md:col-span-2 lg:col-span-1"
-          to={paths.home.path}
+          to={paths.home}
         >
           <HomeIcon />
         </Link>
@@ -33,7 +33,7 @@ export const Footer = () => {
         <div className="col-span-1 flex items-end justify-center gap-4 md:justify-end md:max-lg:mt-12 lg:col-start-2 lg:row-start-2">
           <a
             href="https://facebook.com"
-            target="_blank "
+            target="_blank"
             className="hover:*:*:fill-primary-500 focus-visible:*:*:fill-primary-500"
           >
             <FacebookLogo title="facebook logo" />
@@ -43,14 +43,14 @@ export const Footer = () => {
             target="_blank"
             className="hover:*:*:fill-primary-500 focus-visible:*:*:fill-primary-500"
           >
-            <TwitterLogo className="" title="twitter logo" />
+            <TwitterLogo title="twitter logo" />
           </a>
           <a
             href="https://instagram.com"
             target="_blank"
             className="hover:*:*:fill-primary-500 focus-visible:*:*:fill-primary-500"
           >
-            <InstagramLogo className="" title="instagram logo" />
+            <InstagramLogo title="instagram logo" />
           </a>
         </div>
       </Container>

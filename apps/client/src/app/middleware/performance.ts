@@ -1,7 +1,6 @@
 import type { MiddlewareFunction } from "react-router";
 
 export const performanceMiddleware: MiddlewareFunction = async (
-  // scaffold for future use
   _context,
   next,
 ) => {
