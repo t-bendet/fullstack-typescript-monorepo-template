@@ -1,13 +1,13 @@
 model Category {
-  id        String              @id @default(auto()) @map("_id") @db.ObjectId
-  name      NAME                @unique(map: "name_1")
-  thumbnail CategoriesThumbnail
+  id        String    @id @default(auto()) @map("_id") @db.ObjectId
+  name      NAME      @unique(map: "name_1")
+  thumbnail Thumbnail
   products  Product[]
-  createdAt DateTime            @default(now()) @db.Date
-  v         Int                 @default(0) @map("__v")
+  createdAt DateTime  @default(now()) @db.Date
+  v         Int       @default(0) @map("__v")
 }
 
-type CategoriesThumbnail {
+type Thumbnail {
   altText   String
   ariaLabel String
   src       String

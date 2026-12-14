@@ -1,7 +1,8 @@
+import { Metadata } from "@/components/seo/metadata";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { paths } from "@/config/paths";
-import { isCriticalError, normalizeError } from "@/lib/errors/errors";
+import { isCriticalError, normalizeError } from "@/lib/errors";
 import { ErrorCode } from "@repo/domain";
 import { isRouteErrorResponse, useNavigate, useRouteError } from "react-router";
 
@@ -40,6 +41,7 @@ export function RouteErrorBoundary() {
 
   return (
     <Container classes="flex min-h-[50vh] items-center justify-center">
+      <Metadata title={title} noIndex />
       <div className="text-center">
         <h1 className="text-primary-500 mb-4 text-6xl font-bold">
           {statusCode}

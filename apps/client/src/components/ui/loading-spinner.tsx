@@ -39,3 +39,11 @@ export default function LoadingSpinner({
     </div>
   );
 }
+
+export function PageLoader() {
+  return (
+    <div className="flex h-screen w-screen items-center justify-center">
+      <LoadingSpinner className="text-slate-600" />
+    </div>
+  );
+}

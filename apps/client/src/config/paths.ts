@@ -8,7 +8,8 @@ export const paths = {
   orders: "/account/orders",
 } as const;
 
-export function authDestination(redirectTo: string | null) {
+export function authReturnPath(params: URLSearchParams) {
+  const redirectTo = params.get("redirectTo");
   if (
     !redirectTo ||
     !redirectTo.startsWith("/") ||

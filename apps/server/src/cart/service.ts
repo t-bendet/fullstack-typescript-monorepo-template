@@ -3,6 +3,7 @@ import {
   type AddToCartInput,
   AppError,
   type CartDTO,
+  combineProducts,
   ErrorCode,
   summarizeCart,
   type SyncCartInput,
@@ -62,28 +63,23 @@ export async function addToCart(userId: string, item: AddToCartInput) {
     select: { id: true },
   });
   if (!product) throw new AppError("Product not found", ErrorCode.NOT_FOUND);
-  return mergeItems(userId, [item]);
+  return mergeItems(userId, [{ ...item, productId: product.id }]);
 }
 
 export async function syncCart(userId: string, { items }: SyncCartInput) {
-  if (!items.length) return getCart(userId);
-  const quantities = new Map<string, number>();
-  for (const { productId, quantity } of items) {
-    const id = productId.toLowerCase();
-    quantities.set(id, (quantities.get(id) ?? 0) + quantity);
-  }
+  const lines = combineProducts(items);
+  if (!lines.length) return getCart(userId);
 
   // A guest cart can refer to products removed from the catalog since the last visit.
   const products = await prisma.product.findMany({
-    where: { id: { in: [...quantities.keys()] } },
+    where: { id: { in: lines.map((line) => line.productId) } },
     select: { id: true },
   });
   const available = new Set(products.map(({ id }) => id));
-  const validItems = Array.from(quantities, ([productId, quantity]) => ({
-    productId,
-    quantity,
-  })).filter(({ productId }) => available.has(productId));
-  return mergeItems(userId, validItems);
+  return mergeItems(
+    userId,
+    lines.filter(({ productId }) => available.has(productId)),
+  );
 }
 
 async function requireOwnedItem(userId: string, id: string) {

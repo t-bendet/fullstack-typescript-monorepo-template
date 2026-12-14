@@ -16,12 +16,18 @@
       "env": ["VITE_APP_*"],
       "outputs": ["dist/**"]
     },
-    "dev": {
+    "client#dev": {
+      "dependsOn": ["^build"],
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["VITE_APP_*", "NODE_ENV"]
+    },
+    "server#dev": {
       "dependsOn": ["^build"],
       "cache": false,
       "persistent": true,
       "passThroughEnv": [
-        "VITE_APP_*",
+        "VITE_APP_PORT",
         "NODE_ENV",
         "PORT",
         "DATABASE_URL",
@@ -39,12 +45,18 @@
       "cache": false,
       "persistent": true
     },
-    "start": {
+    "client#start": {
+      "dependsOn": ["build"],
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["VITE_APP_*", "NODE_ENV"]
+    },
+    "server#start": {
       "dependsOn": ["build"],
       "cache": false,
       "persistent": true,
       "passThroughEnv": [
-        "VITE_APP_*",
+        "VITE_APP_PORT",
         "NODE_ENV",
         "PORT",
         "DATABASE_URL",

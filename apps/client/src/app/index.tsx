@@ -1,5 +1,5 @@
 import { MainErrorFallback } from "@/components/errors/main";
-import LoadingSpinner from "@/components/ui/loading-spinner";
+import { PageLoader } from "@/components/ui/loading-spinner";
 import { RouterProvider } from "react-router";
 import { createAppRouter } from "./router";
 import { Toaster } from "@/components/ui/toaster";
@@ -18,13 +18,7 @@ const router = createAppRouter(queryClient);
 
 export function App() {
   return (
-    <React.Suspense
-      fallback={
-        <div className="flex h-screen w-screen items-center justify-center">
-          <LoadingSpinner className="text-slate-600" />
-        </div>
-      }
-    >
+    <React.Suspense fallback={<PageLoader />}>
       <ErrorBoundary FallbackComponent={MainErrorFallback}>
         <QueryClientProvider client={queryClient}>
           {import.meta.env.DEV && (

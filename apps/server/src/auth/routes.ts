@@ -1,39 +1,48 @@
 import {
   apiPaths,
+  AppError,
   AuthLoginRequestSchema,
   AuthSignUpRequestSchema,
   AuthUpdatePasswordRequestSchema,
   createEmptyResponse,
   createSingleItemResponse,
+  ErrorCode,
   type UserDTO,
 } from "@repo/domain";
-import { type Request, type Response, Router } from "express";
+import { type ErrorRequestHandler, Router } from "express";
+import { z } from "zod";
 import { loginLimiter, signupLimiter } from "../http/rate-limits.js";
-import { parseRequest } from "../http/request.js";
+import { publicRoute, type HttpContext } from "../http/request.js";
 import { asUser } from "./access.js";
 import { clearSession, readToken, setSession } from "./cookies.js";
 import { isAuthenticated, login, signup, updatePassword } from "./service.js";
 
 export const authRoutes: Router = Router();
 
-function sendSession(
-  req: Request,
-  res: Response,
+function sessionResponse(
+  { req, res }: HttpContext,
   { token, user }: { token: string; user: UserDTO },
 ) {
   setSession(req, res, token);
-  res.json(createSingleItemResponse(user));
+  return createSingleItemResponse(user);
 }
 
-authRoutes.post(apiPaths.signup, signupLimiter, async (req, res) => {
-  const { body } = parseRequest(AuthSignUpRequestSchema, req);
-  sendSession(req, res.status(201), await signup(body));
-});
+authRoutes.post(
+  apiPaths.signup,
+  signupLimiter,
+  publicRoute(AuthSignUpRequestSchema, async ({ body }, context) => {
+    context.res.status(201);
+    return sessionResponse(context, await signup(body));
+  }),
+);
 
-authRoutes.post(apiPaths.login, loginLimiter, async (req, res) => {
-  const { body } = parseRequest(AuthLoginRequestSchema, req);
-  sendSession(req, res, await login(body));
-});
+authRoutes.post(
+  apiPaths.login,
+  loginLimiter,
+  publicRoute(AuthLoginRequestSchema, async ({ body }, context) =>
+    sessionResponse(context, await login(body)),
+  ),
+);
 
 authRoutes.get(apiPaths.authStatus, async (req, res) => {
   res.json(
@@ -45,16 +54,32 @@ authRoutes.get(apiPaths.authStatus, async (req, res) => {
 
 authRoutes.post(
   apiPaths.logout,
-  asUser((req, res) => {
+  asUser(z.object({}), (_, { req, res }) => {
     clearSession(req, res);
-    res.json(createEmptyResponse());
+    return createEmptyResponse();
   }),
 );
 
 authRoutes.patch(
   apiPaths.updatePassword,
-  asUser(async (req, res, user) => {
-    const { body } = parseRequest(AuthUpdatePasswordRequestSchema, req);
-    sendSession(req, res, await updatePassword(user.id, body));
-  }),
+  asUser(AuthUpdatePasswordRequestSchema, async ({ body }, context) =>
+    sessionResponse(context, await updatePassword(context.user.id, body)),
+  ),
 );
+
+const clearInvalidCredentials: ErrorRequestHandler = (
+  error,
+  req,
+  res,
+  next,
+) => {
+  if (
+    !res.headersSent &&
+    error instanceof AppError &&
+    error.code === ErrorCode.INVALID_CREDENTIALS
+  ) {
+    clearSession(req, res);
+  }
+  next(error);
+};
+authRoutes.use(clearInvalidCredentials);

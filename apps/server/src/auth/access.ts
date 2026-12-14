@@ -1,29 +1,22 @@
-import { AppError, ErrorCode, type UserDTO } from "@repo/domain";
-import type { Request, RequestHandler, Response } from "express";
+import { AppError, ErrorCode } from "@repo/domain";
+import type { Request } from "express";
+import { routesFor } from "../http/request.js";
 import { readToken } from "./cookies.js";
 import { authenticate } from "./service.js";
 
-type Handler = (
-  req: Request,
-  res: Response,
-  user: UserDTO,
-) => Promise<void> | void;
-
-export function asUser(handler: Handler): RequestHandler {
-  return async (req, res) => {
-    const user = await authenticate(readToken(req));
-    return handler(req, res, user);
-  };
+function requireUser(req: Request) {
+  return authenticate(readToken(req));
 }
 
-export function asAdmin(handler: Handler): RequestHandler {
-  return asUser((req, res, user) => {
-    if (user.role !== "ADMIN") {
-      throw new AppError(
-        "You do not have permission to perform this action",
-        ErrorCode.FORBIDDEN,
-      );
-    }
-    return handler(req, res, user);
-  });
-}
+export const asUser = routesFor(requireUser);
+
+export const asAdmin = routesFor(async (req) => {
+  const user = await requireUser(req);
+  if (user.role !== "ADMIN") {
+    throw new AppError(
+      "You do not have permission to perform this action",
+      ErrorCode.FORBIDDEN,
+    );
+  }
+  return user;
+});

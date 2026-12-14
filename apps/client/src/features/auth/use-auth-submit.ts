@@ -1,6 +1,6 @@
-import { authDestination } from "@/config/paths";
+import { authReturnPath } from "@/config/paths";
 import { useToast } from "@/hooks/use-toast";
-import { normalizeError } from "@/lib/errors/errors";
+import { normalizeError } from "@/lib/errors";
 import { useNavigate, useSearchParams } from "react-router";
 
 export function useAuthSubmit<T>(
@@ -21,6 +21,6 @@ export function useAuthSubmit<T>(
       });
       return;
     }
-    await navigate(authDestination(searchParams.get("redirectTo")));
+    await navigate(authReturnPath(searchParams));
   };
 }

@@ -1,12 +1,16 @@
-import { sessionQuery } from "@/features/auth/api/session";
+import { sessionQuery } from "@/features/session";
 import {
   useMutation,
   useQuery,
   useQueryClient,
   useSuspenseQuery,
 } from "@tanstack/react-query";
-import type { CartQuantityChange, CartSummary } from "@repo/domain";
-import { localCart, type NewItem } from "./local-cart";
+import type {
+  CartProduct,
+  CartQuantityChange,
+  CartSummary,
+} from "@repo/domain";
+import { localCart } from "./local-cart";
 import { serverCart } from "./server-cart";
 import { cartKey } from "./cart-session";
 
@@ -15,7 +19,6 @@ type CartSource = typeof localCart | typeof serverCart;
 function useCartSource() {
   const { data: user } = useSuspenseQuery(sessionQuery);
   return {
-    ownerId: user?.id,
     queryKey: [...cartKey, user?.id ?? null],
     source: user ? serverCart : localCart,
   };
@@ -32,22 +35,27 @@ export function useCart() {
 function useCartMutation<T>(
   change: (source: CartSource, input: T) => CartSummary | Promise<CartSummary>,
 ) {
-  const { ownerId, queryKey, source } = useCartSource();
+  const { queryKey, source } = useCartSource();
   const client = useQueryClient();
   return useMutation({
     mutationKey: queryKey,
     mutationFn: async (input: T) => change(source, input),
-    onSuccess: async (cart) => {
+    onMutate: () =>
+      client.getQueryState(sessionQuery.queryKey)?.dataUpdateCount,
+    onSuccess: async (cart, _, sessionVersion) => {
+      const isCurrentSession = () =>
+        sessionVersion !== undefined &&
+        client.getQueryState(sessionQuery.queryKey)?.dataUpdateCount ===
+          sessionVersion;
+      if (!isCurrentSession()) return;
       await client.cancelQueries({ queryKey });
-      if (client.getQueryData(sessionQuery.queryKey)?.id === ownerId) {
-        client.setQueryData(queryKey, cart);
-      }
+      if (isCurrentSession()) client.setQueryData(queryKey, cart);
     },
   });
 }
 
 export const useAddToCart = () =>
-  useCartMutation((source, input: NewItem) => source.add(input));
+  useCartMutation((source, input: CartProduct) => source.add(input));
 export const useUpdateCartItem = () =>
   useCartMutation((source, input: CartQuantityChange) => source.update(input));
 export const useRemoveFromCart = () =>

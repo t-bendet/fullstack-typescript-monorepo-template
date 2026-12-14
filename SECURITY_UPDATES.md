@@ -7,6 +7,7 @@ This template has been updated with the latest security patches for all identifi
 ### Fixed Vulnerabilities
 
 #### 1. Axios DoS Vulnerability
+
 - **Package**: axios
 - **Updated**: 1.13.2 → 1.13.5
 - **CVE**: Axios Vulnerable to Denial of Service via `__proto__` Key in mergeConfig
@@ -15,6 +16,7 @@ This template has been updated with the latest security patches for all identifi
 - **Fix**: Updated to patched version 1.13.5
 
 #### 2. React Router XSS Vulnerabilities
+
 - **Package**: react-router
 - **Updated**: 7.11.0 → 7.12.0
 - **CVEs**:
@@ -27,6 +29,7 @@ This template has been updated with the latest security patches for all identifi
 ### Verification
 
 All security updates have been verified:
+
 - ✅ Dependencies updated in package.json
 - ✅ Lockfile regenerated (pnpm-lock.yaml)
 - ✅ Build succeeds (12.77s)
@@ -54,16 +57,19 @@ pnpm audit
 When using this template for your project:
 
 1. **Always update dependencies regularly:**
+
    ```bash
    pnpm update --latest
    ```
 
 2. **Run security audits:**
+
    ```bash
    pnpm audit
    ```
 
 3. **Check for outdated packages:**
+
    ```bash
    pnpm outdated
    ```
@@ -76,6 +82,7 @@ When using this template for your project:
 ### Security Best Practices
 
 This template follows security best practices:
+
 - ✅ All dependencies pinned to secure versions
 - ✅ JWT secrets required in environment variables
 - ✅ Rate limiting enabled on API endpoints

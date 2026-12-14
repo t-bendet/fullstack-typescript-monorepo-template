@@ -6,7 +6,7 @@ type MetadataProps = {
   noIndex?: boolean;
 };
 
-const SITE_NAME = "Audiophile";
+export const SITE_NAME = "Audiophile";
 const DEFAULT_DESCRIPTION =
   "Discover premium headphones, earphones, and speakers from Audiophile.";
 

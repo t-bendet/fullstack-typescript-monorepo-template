@@ -5,20 +5,23 @@ import type {
   CategoryListQuery,
   CategoryUpdateInput,
 } from "@repo/domain";
-import { listOptions, type ListResult } from "../http/list.js";
+import { listOptions, type ListResult } from "../data/list.js";
 
-const publicCategory = {
+const sortable = {
   id: true,
   name: true,
-  thumbnail: true,
   createdAt: true,
   v: true,
-} satisfies Record<keyof CategoryDTO, true>;
+} as const;
+const publicCategory = { ...sortable, thumbnail: true } satisfies Record<
+  keyof CategoryDTO,
+  true
+>;
 
 export async function listCategories(
   query: CategoryListQuery = {},
 ): Promise<ListResult<CategoryDTO>> {
-  const { options, meta } = listOptions(query, publicCategory);
+  const { options, meta } = listOptions(query, publicCategory, sortable);
   const where = { name: query.name };
   const [data, total] = await prisma.$transaction([
     prisma.category.findMany({ where, ...options }),

@@ -12,7 +12,7 @@ export const CategoryGetAllRequestSchema = request.extend({
   query: categoryQuery.optional(),
 });
 
-export const CategoryGetByIdRequestSchema = request.extend({
+export const CategoryByIdRequestSchema = request.extend({
   params: z.strictObject({ id: IdValidator("Category") }),
 });
 
@@ -28,14 +28,14 @@ const category = z.object({
 export const CategoryCreateRequestSchema = request.extend({ body: category });
 export type CategoryCreateInput = z.infer<typeof category>;
 
-export const CategoryUpdateByIdRequestSchema =
-  CategoryGetByIdRequestSchema.extend({
+export const CategoryUpdateByIdRequestSchema = CategoryByIdRequestSchema.extend(
+  {
     body: category.partial().strict(),
-  });
+  },
+);
 export type CategoryUpdateInput = z.infer<
   typeof CategoryUpdateByIdRequestSchema.shape.body
 >;
-export const CategoryDeleteByIdRequestSchema = CategoryGetByIdRequestSchema;
 
 export const CategoryDTOSchema = category.extend({
   id: IdValidator("Category"),

@@ -1,12 +1,6 @@
 import { z } from "zod";
 import { listQuery, request, SingleItemResponseSchema } from "./common.js";
-import {
-  IdValidator,
-  registration,
-  profile,
-  passwordsMatch,
-  passwordMismatch,
-} from "./shared.js";
+import { IdValidator, signupInput, profile } from "./shared.js";
 
 export const ROLE = ["ADMIN", "USER"] as const;
 const role = z.enum(ROLE);
@@ -18,8 +12,6 @@ const adminFields = {
   emailVerified: z.boolean().optional(),
 };
 
-export const UserGetMeRequestSchema = request;
-export const UserDeleteMeRequestSchema = request;
 export const UserUpdateMeRequestSchema = request.extend({
   body: profile.partial(),
 });
@@ -31,24 +23,21 @@ export const UserGetAllRequestSchema = request.extend({
 });
 
 export const UserCreateRequestSchema = request.extend({
-  body: registration
-    .extend(adminFields)
-    .refine(passwordsMatch, passwordMismatch),
+  body: signupInput.safeExtend(adminFields),
 });
 export type UserCreateInput = z.infer<
   typeof UserCreateRequestSchema.shape.body
 >;
 
-export const UserGetByIdRequestSchema = request.extend({
+export const UserByIdRequestSchema = request.extend({
   params: z.strictObject({ id: IdValidator("User") }),
 });
 
 const userUpdate = profile.extend(adminFields).partial();
 export type UserUpdateInput = z.infer<typeof userUpdate>;
-export const UserUpdateByIdRequestSchema = UserGetByIdRequestSchema.extend({
+export const UserUpdateByIdRequestSchema = UserByIdRequestSchema.extend({
   body: userUpdate.required({ name: true }),
 });
-export const UserDeleteByIdRequestSchema = UserGetByIdRequestSchema;
 
 export const UserDTOSchema = profile.extend({
   id: IdValidator("User"),

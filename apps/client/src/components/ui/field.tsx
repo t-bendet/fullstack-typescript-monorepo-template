@@ -1,5 +1,3 @@
-import { useMemo } from "react";
-
 import { cn } from "@/lib/cn";
 import { Label } from "@/components/ui/label";
 
@@ -64,52 +62,32 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
 }
 
 function FieldError({
-  className,
-  children,
   errors,
-  ...props
-}: React.ComponentProps<"div"> & {
-  errors?: Array<{ message?: string } | undefined>;
+}: {
+  errors: Array<{ message?: string } | undefined>;
 }) {
-  const content = useMemo(() => {
-    if (children) {
-      return children;
-    }
-
-    if (!errors?.length) {
-      return null;
-    }
-
-    const uniqueErrors = [
-      ...new Map(errors.map((error) => [error?.message, error])).values(),
-    ];
-
-    if (uniqueErrors?.length == 1) {
-      return uniqueErrors[0]?.message;
-    }
-
-    return (
-      <ul className="ml-4 flex list-disc flex-col gap-1">
-        {uniqueErrors.map(
-          (error, index) =>
-            error?.message && <li key={index}>{error.message}</li>,
-        )}
-      </ul>
-    );
-  }, [children, errors]);
-
-  if (!content) {
-    return null;
-  }
+  const messages = [
+    ...new Set(
+      errors.flatMap((error) => (error?.message ? [error.message] : [])),
+    ),
+  ];
+  if (!messages.length) return null;
 
   return (
     <div
       role="alert"
       data-slot="field-error"
-      className={cn("text-destructive text-sm font-normal", className)}
-      {...props}
+      className="text-destructive text-sm font-normal"
     >
-      {content}
+      {messages.length === 1 ? (
+        messages[0]
+      ) : (
+        <ul className="ml-4 flex list-disc flex-col gap-1">
+          {messages.map((message) => (
+            <li key={message}>{message}</li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

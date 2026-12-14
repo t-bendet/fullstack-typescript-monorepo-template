@@ -16,11 +16,6 @@ export const profile = z.strictObject({
   email: z.email("Please provide a valid email!"),
 });
 
-export const registration = profile.extend({
-  password: PasswordValidator(),
-  passwordConfirm: PasswordValidator("Password confirm"),
-});
-
 export function passwordsMatch(input: {
   password: string;
   passwordConfirm: string;
@@ -32,3 +27,17 @@ export const passwordMismatch = {
   message: "Password and PasswordConfirm must match!",
   path: ["passwordConfirm"],
 };
+
+const registrationFields = profile.extend({
+  password: PasswordValidator(),
+  passwordConfirm: PasswordValidator("Password confirm"),
+});
+
+export const loginInput = registrationFields.pick({
+  email: true,
+  password: true,
+});
+export const signupInput = registrationFields.refine(
+  passwordsMatch,
+  passwordMismatch,
+);

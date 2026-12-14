@@ -5,7 +5,7 @@ import type {
   UserListQuery,
   UserUpdateInput,
 } from "@repo/domain";
-import { listOptions, type ListResult } from "../http/list.js";
+import { listOptions, type ListResult } from "../data/list.js";
 
 export const publicUser = {
   id: true,

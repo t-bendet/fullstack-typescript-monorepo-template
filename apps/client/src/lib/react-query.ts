@@ -1,4 +1,4 @@
-import { normalizeError } from "@/lib/errors/errors";
+import { normalizeError } from "@/lib/errors";
 import type { DefaultOptions } from "@tanstack/react-query";
 
 export const queryConfig = {

@@ -1,17 +1,13 @@
 import {
   apiPaths,
   CategoryCreateRequestSchema,
-  CategoryDeleteByIdRequestSchema,
   CategoryGetAllRequestSchema,
-  CategoryGetByIdRequestSchema,
+  CategoryByIdRequestSchema,
   CategoryUpdateByIdRequestSchema,
-  createEmptyResponse,
-  createListResponse,
-  createSingleItemResponse,
 } from "@repo/domain";
 import { Router } from "express";
 import { asAdmin } from "../auth/access.js";
-import { parseRequest } from "../http/request.js";
+import { empty, item, page, publicRoute } from "../http/request.js";
 import {
   createCategory,
   deleteCategory,
@@ -22,38 +18,38 @@ import {
 
 export const categoryRoutes: Router = Router();
 
-categoryRoutes.get(apiPaths.categories, async (req, res) => {
-  const { query } = parseRequest(CategoryGetAllRequestSchema, req);
-  const { data, meta } = await listCategories(query);
-  res.json(createListResponse(data, meta));
-});
+categoryRoutes.get(
+  apiPaths.categories,
+  publicRoute(CategoryGetAllRequestSchema, ({ query }) =>
+    page(listCategories(query)),
+  ),
+);
 
-categoryRoutes.get(apiPaths.category, async (req, res) => {
-  const { params } = parseRequest(CategoryGetByIdRequestSchema, req);
-  res.json(createSingleItemResponse(await getCategory(params.id)));
-});
+categoryRoutes.get(
+  apiPaths.category,
+  publicRoute(CategoryByIdRequestSchema, ({ params }) =>
+    item(getCategory(params.id)),
+  ),
+);
 
 categoryRoutes.post(
   apiPaths.categories,
-  asAdmin(async (req, res) => {
-    const { body } = parseRequest(CategoryCreateRequestSchema, req);
-    res.status(201).json(createSingleItemResponse(await createCategory(body)));
+  asAdmin(CategoryCreateRequestSchema, ({ body }, { res }) => {
+    res.status(201);
+    return item(createCategory(body));
   }),
 );
 
 categoryRoutes.patch(
   apiPaths.category,
-  asAdmin(async (req, res) => {
-    const { body, params } = parseRequest(CategoryUpdateByIdRequestSchema, req);
-    res.json(createSingleItemResponse(await updateCategory(params.id, body)));
-  }),
+  asAdmin(CategoryUpdateByIdRequestSchema, ({ params, body }) =>
+    item(updateCategory(params.id, body)),
+  ),
 );
 
 categoryRoutes.delete(
   apiPaths.category,
-  asAdmin(async (req, res) => {
-    const { params } = parseRequest(CategoryDeleteByIdRequestSchema, req);
-    await deleteCategory(params.id);
-    res.json(createEmptyResponse());
-  }),
+  asAdmin(CategoryByIdRequestSchema, ({ params }) =>
+    empty(deleteCategory(params.id)),
+  ),
 );

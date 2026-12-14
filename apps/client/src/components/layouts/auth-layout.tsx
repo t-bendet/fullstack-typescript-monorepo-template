@@ -1,3 +1,4 @@
+import { Section } from "@/components/ui/section";
 import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { paths } from "@/config/paths";
@@ -15,7 +16,9 @@ function AuthLayout() {
           </Link>
         </Button>
       </Container>
-      <Outlet />
+      <Section classes="tracking-200 max-w-md min-w-xs">
+        <Outlet />
+      </Section>
     </main>
   );
 }

@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { QuantitySelector } from "@/components/ui/quantity-selector";
-import currencyFormatter from "@/utils/formatters";
+import currencyFormatter from "../format-price";
 import { CartItemDTO } from "@repo/domain";
 import { X } from "lucide-react";
 

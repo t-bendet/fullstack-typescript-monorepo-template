@@ -7,7 +7,6 @@ import {
 } from "@repo/domain";
 import type { ErrorRequestHandler } from "express";
 import { ZodError } from "zod";
-import { clearSession } from "../auth/cookies.js";
 import { env } from "../env.js";
 
 function normalize(error: unknown): AppError | undefined {
@@ -39,14 +38,13 @@ function normalize(error: unknown): AppError | undefined {
 
 export const errorHandler: ErrorRequestHandler = (
   error: unknown,
-  req,
+  _req,
   res,
   next,
 ) => {
   if (res.headersSent) return next(error);
   const development = env.NODE_ENV === "development";
   const failure = normalize(error);
-  if (failure?.code === ErrorCode.INVALID_CREDENTIALS) clearSession(req, res);
 
   const internalMessage =
     development && error instanceof Error

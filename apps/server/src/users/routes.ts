@@ -1,20 +1,15 @@
 import {
   apiPaths,
-  createEmptyResponse,
-  createListResponse,
-  createSingleItemResponse,
+  request,
   UserCreateRequestSchema,
-  UserDeleteByIdRequestSchema,
-  UserDeleteMeRequestSchema,
   UserGetAllRequestSchema,
-  UserGetByIdRequestSchema,
-  UserGetMeRequestSchema,
+  UserByIdRequestSchema,
   UserUpdateByIdRequestSchema,
   UserUpdateMeRequestSchema,
 } from "@repo/domain";
 import { Router } from "express";
 import { asAdmin, asUser } from "../auth/access.js";
-import { parseRequest } from "../http/request.js";
+import { empty, item, page } from "../http/request.js";
 import {
   createUser,
   deleteUser,
@@ -27,67 +22,49 @@ export const userRoutes: Router = Router();
 
 userRoutes.get(
   apiPaths.me,
-  asUser(async (req, res, user) => {
-    parseRequest(UserGetMeRequestSchema, req);
-    res.json(createSingleItemResponse(user));
-  }),
+  asUser(request, (_, { user }) => item(user)),
 );
 
 userRoutes.patch(
   apiPaths.updateMe,
-  asUser(async (req, res, user) => {
-    const { body } = parseRequest(UserUpdateMeRequestSchema, req);
-    res.json(createSingleItemResponse(await updateUser(user.id, body)));
-  }),
+  asUser(UserUpdateMeRequestSchema, ({ body }, { user }) =>
+    item(updateUser(user.id, body)),
+  ),
 );
 
 userRoutes.delete(
   apiPaths.deleteMe,
-  asUser(async (req, res, user) => {
-    parseRequest(UserDeleteMeRequestSchema, req);
-    await updateUser(user.id, { active: false });
-    res.json(createEmptyResponse());
-  }),
+  asUser(request, (_, { user }) =>
+    empty(updateUser(user.id, { active: false })),
+  ),
 );
 
 userRoutes.get(
   apiPaths.users,
-  asAdmin(async (req, res) => {
-    const { query } = parseRequest(UserGetAllRequestSchema, req);
-    const { data, meta } = await listUsers(query);
-    res.json(createListResponse(data, meta));
-  }),
+  asAdmin(UserGetAllRequestSchema, ({ query }) => page(listUsers(query))),
 );
 
 userRoutes.post(
   apiPaths.users,
-  asAdmin(async (req, res) => {
-    const { body } = parseRequest(UserCreateRequestSchema, req);
-    res.status(201).json(createSingleItemResponse(await createUser(body)));
+  asAdmin(UserCreateRequestSchema, ({ body }, { res }) => {
+    res.status(201);
+    return item(createUser(body));
   }),
 );
 
 userRoutes.get(
   apiPaths.user,
-  asAdmin(async (req, res) => {
-    const { params } = parseRequest(UserGetByIdRequestSchema, req);
-    res.json(createSingleItemResponse(await getUser(params.id)));
-  }),
+  asAdmin(UserByIdRequestSchema, ({ params }) => item(getUser(params.id))),
 );
 
 userRoutes.patch(
   apiPaths.user,
-  asAdmin(async (req, res) => {
-    const { params, body } = parseRequest(UserUpdateByIdRequestSchema, req);
-    res.json(createSingleItemResponse(await updateUser(params.id, body)));
-  }),
+  asAdmin(UserUpdateByIdRequestSchema, ({ params, body }) =>
+    item(updateUser(params.id, body)),
+  ),
 );
 
 userRoutes.delete(
   apiPaths.user,
-  asAdmin(async (req, res) => {
-    const { params } = parseRequest(UserDeleteByIdRequestSchema, req);
-    await deleteUser(params.id);
-    res.json(createEmptyResponse());
-  }),
+  asAdmin(UserByIdRequestSchema, ({ params }) => empty(deleteUser(params.id))),
 );

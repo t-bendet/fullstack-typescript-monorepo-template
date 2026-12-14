@@ -1,33 +1,41 @@
 import { AppError, ErrorCode } from "@repo/domain";
-import rateLimit, { type Options } from "express-rate-limit";
+import rateLimit from "express-rate-limit";
+import ms from "ms";
 
-const policy = {
-  standardHeaders: true,
-  legacyHeaders: false,
-  handler: (_req, _res, next, { message }) =>
-    next(new AppError(message, ErrorCode.TOO_MANY_REQUESTS)),
-} satisfies Partial<Options>;
+function limiter(
+  duration: ms.StringValue,
+  {
+    message,
+    ...options
+  }: { limit: number; message: string; skipSuccessfulRequests?: boolean },
+) {
+  return rateLimit({
+    ...options,
+    windowMs: ms(duration),
+    standardHeaders: true,
+    legacyHeaders: false,
+    handler: (_req, _res, next) =>
+      next(
+        new AppError(
+          `${message} Please try again in ${duration}.`,
+          ErrorCode.TOO_MANY_REQUESTS,
+        ),
+      ),
+  });
+}
 
-const minute = 60_000;
-
-export const apiLimiter = rateLimit({
-  ...policy,
+export const apiLimiter = limiter("15 minutes", {
   limit: 500,
-  windowMs: 15 * minute,
-  message: "Too many requests from this IP, please try again in 15 minutes!",
+  message: "Too many requests from this IP.",
 });
 
-export const loginLimiter = rateLimit({
-  ...policy,
+export const loginLimiter = limiter("15 minutes", {
   limit: 10,
-  windowMs: 15 * minute,
-  message: "Too many login attempts. Please try again in 15 minutes.",
+  message: "Too many login attempts.",
   skipSuccessfulRequests: true,
 });
 
-export const signupLimiter = rateLimit({
-  ...policy,
+export const signupLimiter = limiter("1 hour", {
   limit: 5,
-  windowMs: 60 * minute,
-  message: "Too many accounts created. Please try again in an hour.",
+  message: "Too many accounts created.",
 });

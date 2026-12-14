@@ -8,9 +8,7 @@ export const performanceMiddleware: MiddlewareFunction = async (
   const response = await next();
   const duration = performance.now() - start;
 
-  if (import.meta.env.DEV) {
-    console.log(`Navigation took ${duration}ms`);
-  }
+  console.log(`Navigation took ${duration}ms`);
 
   return response;
 };

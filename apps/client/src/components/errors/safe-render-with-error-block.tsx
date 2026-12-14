@@ -1,5 +1,5 @@
 import LoadingSpinner from "@/components/ui/loading-spinner";
-import { isCriticalError, normalizeError } from "@/lib/errors/errors";
+import { isCriticalError, normalizeError } from "@/lib/errors";
 import { QueryErrorResetBoundary } from "@tanstack/react-query";
 import { PropsWithChildren, Suspense } from "react";
 import { ErrorBoundary } from "react-error-boundary";

@@ -2,8 +2,9 @@ import { performanceMiddleware } from "@/app/middleware/performance";
 import { MainErrorFallback } from "@/components/errors/main";
 import { RouteErrorBoundary } from "@/components/errors/route-error-boundary";
 import { RootLayout } from "@/components/layouts/root-layout";
-import { paths, authDestination } from "@/config/paths";
-import { sessionQuery } from "@/features/auth/api/session";
+import { PageLoader } from "@/components/ui/loading-spinner";
+import { paths, authReturnPath } from "@/config/paths";
+import { sessionQuery } from "@/features/session";
 import { categoriesQuery } from "@/features/categories/api/get-categories";
 import type { QueryClient } from "@tanstack/react-query";
 import { createBrowserRouter, redirect } from "react-router";
@@ -12,8 +13,9 @@ export const createAppRouter = (client: QueryClient) =>
   createBrowserRouter([
     {
       Component: RootLayout,
+      HydrateFallback: PageLoader,
       ErrorBoundary: MainErrorFallback,
-      middleware: [performanceMiddleware],
+      middleware: import.meta.env.DEV ? [performanceMiddleware] : [],
       async loader() {
         await Promise.all([
           client.ensureQueryData(sessionQuery),
@@ -39,16 +41,15 @@ export const createAppRouter = (client: QueryClient) =>
           async loader({ request }) {
             const user = await client.ensureQueryData(sessionQuery);
             return user
-              ? redirect(
-                  authDestination(
-                    new URL(request.url).searchParams.get("redirectTo"),
-                  ),
-                )
+              ? redirect(authReturnPath(new URL(request.url).searchParams))
               : null;
           },
           children: [
-            { path: paths.login, lazy: () => import("./routes/auth/login") },
-            { path: paths.signup, lazy: () => import("./routes/auth/signup") },
+            { path: paths.login, lazy: () => import("@/features/auth/login") },
+            {
+              path: paths.signup,
+              lazy: () => import("@/features/auth/signup"),
+            },
           ],
         },
       ],

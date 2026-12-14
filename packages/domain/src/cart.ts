@@ -5,16 +5,19 @@ import { IdValidator } from "./shared.js";
 const quantity = z.number().int().positive();
 const syncItem = z.strictObject({ productId: IdValidator(), quantity });
 
-export const CartItemDTOSchema = syncItem
-  .extend({
-    id: IdValidator(),
-    cartLabel: z.string(),
-    productSlug: z.string(),
-    productPrice: z.number().int().positive(),
-    productImage: z.url(),
-    subtotal: z.number().int().nonnegative(),
-  })
-  .strip();
+export const CartProductSchema = z.object({
+  ...syncItem.shape,
+  cartLabel: z.string(),
+  productSlug: z.string(),
+  productPrice: z.number().int().positive(),
+  productImage: z.url(),
+});
+export type CartProduct = z.infer<typeof CartProductSchema>;
+
+export const CartItemDTOSchema = CartProductSchema.extend({
+  id: IdValidator(),
+  subtotal: z.number().int().nonnegative(),
+});
 
 export type CartItemDTO = z.infer<typeof CartItemDTOSchema>;
 
@@ -29,6 +32,19 @@ export const CartDTOSchema = z.object({
 });
 
 export type CartDTO = z.infer<typeof CartDTOSchema>;
+
+export function combineProducts<T extends z.infer<typeof syncItem>>(
+  lines: readonly T[],
+) {
+  const byProduct = new Map<string, T>();
+  for (const line of lines) {
+    const productId = line.productId.toLowerCase();
+    const existing = byProduct.get(productId);
+    if (existing) existing.quantity += line.quantity;
+    else byProduct.set(productId, { ...line, productId });
+  }
+  return [...byProduct.values()];
+}
 
 export function summarizeCart(lines: readonly Omit<CartItemDTO, "subtotal">[]) {
   const items = lines.map((line) => ({
@@ -52,18 +68,16 @@ export const UpdateCartItemInputSchema = syncItem.pick({ quantity: true });
 export type CartQuantityChange = Pick<CartItemDTO, "id" | "quantity">;
 export type CartSummary = ReturnType<typeof summarizeCart>;
 
-export const GetCartRequestSchema = request;
-export const ClearCartRequestSchema = request;
 export const AddToCartRequestSchema = request.extend({
   body: AddToCartInputSchema,
 });
 export const SyncCartRequestSchema = request.extend({
   body: SyncCartInputSchema,
 });
-export const RemoveFromCartRequestSchema = request.extend({
+export const CartItemRequestSchema = request.extend({
   params: z.object({ cartItemId: IdValidator() }),
 });
-export const UpdateCartItemRequestSchema = RemoveFromCartRequestSchema.extend({
+export const UpdateCartItemRequestSchema = CartItemRequestSchema.extend({
   body: UpdateCartItemInputSchema,
 });
 

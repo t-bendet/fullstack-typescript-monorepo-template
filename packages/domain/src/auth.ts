@@ -2,26 +2,19 @@ import { z } from "zod";
 import { SingleItemResponseSchema } from "./common.js";
 import {
   PasswordValidator,
-  registration,
+  loginInput,
+  signupInput,
   passwordMismatch,
   passwordsMatch,
 } from "./shared.js";
 
-export const AuthSignUpRequestSchema = z.object({
-  body: registration.refine(passwordsMatch, passwordMismatch),
-});
+export { loginInput, signupInput };
 
-export type AuthSignUpRequest = z.infer<
-  typeof AuthSignUpRequestSchema.shape.body
->;
+export type AuthSignUpRequest = z.infer<typeof signupInput>;
+export const AuthSignUpRequestSchema = z.object({ body: signupInput });
 
-export const AuthLoginRequestSchema = z.object({
-  body: registration.pick({ email: true, password: true }),
-});
-
-export type AuthLoginRequest = z.infer<
-  typeof AuthLoginRequestSchema.shape.body
->;
+export type AuthLoginRequest = z.infer<typeof loginInput>;
+export const AuthLoginRequestSchema = z.object({ body: loginInput });
 
 export const AuthUpdatePasswordRequestSchema = z.object({
   body: z

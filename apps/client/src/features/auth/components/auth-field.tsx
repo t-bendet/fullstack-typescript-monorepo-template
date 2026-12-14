@@ -79,3 +79,14 @@ export function AuthField({
     </Field>
   );
 }
+
+export function EmailField({ field }: Pick<AuthFieldProps, "field">) {
+  return (
+    <AuthField
+      field={field}
+      type="email"
+      label="Email"
+      placeholder="m@example.com"
+    />
+  );
+}

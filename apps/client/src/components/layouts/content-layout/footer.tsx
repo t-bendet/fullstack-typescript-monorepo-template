@@ -1,12 +1,11 @@
 import FacebookLogo from "@/assets/icon-facebook.svg?react";
 import InstagramLogo from "@/assets/icon-instagram.svg?react";
 import TwitterLogo from "@/assets/icon-twitter.svg?react";
-import { SafeRenderWithErrorBlock } from "@/components/errors/safe-render-with-error-block";
 import { Container } from "@/components/ui/container";
 import { paths } from "@/config/paths";
 import { HomeIcon } from "lucide-react";
 import { Link } from "react-router";
-import { NavLinks } from "./nav-bar/nav-links";
+import { NavLinks } from "@/features/categories/components/nav-links";
 
 export const Footer = () => {
   return (
@@ -18,9 +17,7 @@ export const Footer = () => {
         >
           <HomeIcon />
         </Link>
-        <SafeRenderWithErrorBlock title="Error loading categories navigation">
-          <NavLinks />
-        </SafeRenderWithErrorBlock>
+        <NavLinks />
         <p className="opacity-50 max-md:max-w-96 max-md:place-self-center md:col-span-2 md:max-lg:max-w-170 lg:col-span-1">
           Audiophile is an all in one stop to fulfill your audio needs. We're a
           small team of music lovers and sound specialists who are devoted to

@@ -4,7 +4,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --container-8xl: 90rem;
+  --breakpoint-xs: 36rem;
 
   --color-neutral-100: #ffffff;
   --color-neutral-200: #f1f1f1;

@@ -62,4 +62,39 @@ The locations below refer to the original template at b3ba59c. Its only test ent
 
 The starter exposes cart add and clear operations even though the sample navigation only changes quantities and removes items. The hooks remain available for a product or checkout page. The keep-alive workflow still targets the original demo services. Database resets remain explicit. Prisma needs a primary for transactions, so Compose waits for election. The guest cart still tolerates unavailable storage and a failed transfer does not block login.
 
+## Follow-up review of a997346
+
+- Make the route declaration enforce access, parsing and the response envelope in that order. Keep the HTTP method, URL and feature action visible together.
+  - Every protected handler in `apps/server/src/{users,categories,cart}/routes.ts` repeats the call to `http/request.ts:4` after authentication. Four handlers discard the parsed empty request. List handlers repeat the same unpacking. Auth alone needs the request and response for cookies.
+  - `packages/domain/src/user.ts:21`, `cart.ts:55` and the delete schemas give identical input rules separate names. Login and signup forms reach through HTTP request shapes to get their validators. Keep public status and logout permissive, admin updates requiring a name and self-service updates excluding privileged fields.
+  - `http/errors.ts:48` clears a session based on one error code. Only credential checks know when that side effect applies. Preserve invalid password handling, anonymous status on expired or invalid tokens, and propagation of database failures. Keep the health response separate for deployment monitors.
+- Keep database queries independent of HTTP. Use public fields for projections and explicitly select sortable scalar fields. Keep the database schema compatible with existing documents.
+  - `http/list.ts:5` constructs Prisma options even though only services call it. Category thumbnails are selectable composite values, unlike scalar sort keys. Both list services must count with the same filter as the page.
+  - `cart/service.ts:69` normalizes product IDs in just one path, then rebuilds and filters the list of products the database already returned. Repeated quantities must add up. Only direct adds require a missing product to fail.
+  - `packages/database/src/client.ts:31` dispatches reads, writes and upserts separately to enforce the active-user and password policies. Keep direct write coverage, including bulk writes, the legacy confirmation hash, and the JWT precision rule. The two image types in the catalog have identical fields.
+- Give session changes one owner and the cart one representation of a product line.
+  - `features/auth/api/mutations.ts:1` imports cart code while `features/cart/api/get-cart.ts:1` reaches back into auth. The session write and cart cleanup depend on ordering across the two features. A pending query can overwrite a completed transition.
+  - `local-cart.ts:10` derives saved product fields twice. A transfer builds two snapshots from the same items and treats duplicate product IDs differently from the server. Retain best-effort storage, retryable transfers and additions made during a transfer.
+  - `nav-bar/index.tsx:20` owns the drawer state and subscribes to the same cart as `mini-cart.tsx:29`. Keep the cart badge, trigger, loading and pending behavior together. Preserve the public add and clear hooks.
+- Put responsive styling in CSS and shared UI behavior in the component that owns it.
+  - `hooks/useMedia.tsx:3` duplicates breakpoints for one navbar. Two home links differ only in spacing and icon styles. Keep the 36rem change and close the mobile dialog when switching to desktop.
+  - The footer and header repeat category error handling. The auth pages repeat section styling and page metadata. The user menu is the only layout that knows the logout workflow. Two routes read the redirect parameter by name. The HTML shell and route metadata compete for the title and description.
+  - `components/ui/field.tsx:68` maintains an unused children override and deduplicates whole objects to display strings. Several UI primitives repeat React ref forwarding. `utils/formatters.ts:2` builds a formatter for each price then removes fractions by hand.
+- Keep workspace checks and configuration aligned.
+  - `apps/client/tsconfig.app.json` and `tsconfig.node.json` repeat the same bundler and strictness settings. The performance middleware measures production navigations only to discard the result. Dev and start exposed server-only variables to the client. Keep explicit per-task lists in Turbo so secrets stay scoped to server processes.
+  - Running Prettier from the workspace root failed to resolve the client-only Tailwind plugin. Import it from the client configuration so both entry points resolve the same package.
+  - Keep deployment URLs and black-box checks independent of application imports. Preserve startup failure and shutdown paths, bounded retries for transient requests, the rate-limit windows, the Compose primary check and the separate Prisma engine copy. No disabled tests or arbitrary sleeps were found.
+
+### Follow-up checks
+
+- Use one confirmed registration schema for signup and admin creation. Use neutral ID schemas for reads, updates and deletes. Keep retry guidance tied to the limiter duration.
+  - Both account creation paths remembered to apply password confirmation independently. GET-specific names became misleading when reused for writes. The three rate-limit messages repeated the configured durations.
+- Scope cart updates to the initiating session. Keep the navigation breakpoints, error titles and drawer behavior close to their owners.
+  - An old response could cancel a new read before checking the user ID. Signing out and back in as the same account could also accept the old response.
+  - The home link repeated a breakpoint in several utilities. The drawer enabled background scaling without a wrapper to scale. Removing the duplicate page metadata left fallback screens without a title.
+- Reuse the full-page loading state while the router loads its first data and give the cart drawer a description.
+  - Starting the built client showed that the outer Suspense boundary does not cover initial route loaders. The router reported a missing fallback and the drawer reported a missing accessible description.
+- Assert public behavior and isolate the throttling test.
+  - The cart tests used array positions as product identities. The redirect test bypassed query parsing, and the API tests relied on error order and exact retry copy. Keep all existing scenarios. They each detect a behavior change.
+
 **Last updated** December 14, 2026

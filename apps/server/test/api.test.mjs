@@ -24,7 +24,7 @@ async function expectError(path, status, options) {
   const { error } = ErrorResponseSchema.parse(await res.json());
   assert.equal(error.statusCode, status);
   assert.equal(error.stack, undefined);
-  return error;
+  return { error, headers: res.headers };
 }
 
 test("a broken session is anonymous for status but unauthorized on protected routes", async () => {
@@ -32,12 +32,12 @@ test("a broken session is anonymous for status but unauthorized on protected rou
   const res = await fetch(base + "/auth/status", { headers });
   assert.equal(res.status, 200);
   assert.equal((await res.json()).data.isAuthenticated, false);
-  const error = await expectError("/users/me", 401, { headers });
+  const { error } = await expectError("/users/me", 401, { headers });
   assert.equal(error.code, "INVALID_TOKEN");
 });
 
 test("access checks precede input validation on protected writes", async () => {
-  const error = await expectError("/cart/items/invalid", 401, {
+  const { error } = await expectError("/cart/items/invalid", 401, {
     method: "PATCH",
   });
   assert.equal(error.code, "UNAUTHORIZED");
@@ -45,7 +45,7 @@ test("access checks precede input validation on protected writes", async () => {
 });
 
 test("signup reports a mismatched password at the confirmation field", async () => {
-  const error = await expectError("/auth/signup", 400, {
+  const { error } = await expectError("/auth/signup", 400, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -56,22 +56,33 @@ test("signup reports a mismatched password at the confirmation field", async () 
     }),
   });
   assert.equal(error.code, "VALIDATION_ERROR");
-  assert.deepEqual(error.details[0].path, ["body", "passwordConfirm"]);
+  assert.ok(
+    error.details.some(
+      ({ path }) => path?.join(".") === "body.passwordConfirm",
+    ),
+  );
 });
 
-test("category listing rejects invalid page sizes and unknown sort fields", async () => {
-  for (const query of ["limit=0", "sort=-unknown"]) {
-    const error = await expectError("/categories?" + query, 400);
+test("category listing rejects invalid page sizes and unsupported sort fields", async () => {
+  for (const query of ["limit=0", "sort=-unknown", "sort=thumbnail"]) {
+    const { error } = await expectError("/categories?" + query, 400);
     assert.equal(error.code, "VALIDATION_ERROR");
   }
 });
 
 test("login throttling preserves the API error format and retry guidance", async () => {
-  const options = { method: "POST" };
+  const options = {
+    method: "POST",
+    headers: { "X-Forwarded-For": "192.0.2.7" },
+  };
   for (let i = 0; i < 10; i++) {
     await expectError("/auth/login", 400, options);
   }
-  const error = await expectError("/auth/login", 429, options);
+  const { error, headers } = await expectError("/auth/login", 429, options);
   assert.equal(error.code, "TOO_MANY_REQUESTS");
-  assert.match(error.message, /15 minutes/);
+  assert.ok(error.message.trim());
+  const retryAfter = Number(headers.get("retry-after"));
+  assert.ok(
+    Number.isInteger(retryAfter) && retryAfter > 0 && retryAfter <= 900,
+  );
 });

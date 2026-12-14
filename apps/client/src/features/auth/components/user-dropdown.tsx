@@ -10,7 +10,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { paths } from "@/config/paths";
 import { useLogout } from "@/features/auth/api/mutations";
-import { sessionQuery } from "@/features/auth/api/session";
+import { sessionQuery } from "@/features/session";
 import { useToast } from "@/hooks/use-toast";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import {

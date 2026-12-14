@@ -1,75 +1,48 @@
-import CartIcon from "@/assets/icon-cart.svg?react";
 import { SafeRenderWithErrorBlock } from "@/components/errors/safe-render-with-error-block";
-import NavBarDialog from "@/components/layouts/content-layout/nav-bar/nav-bar-dialog";
 import { Container } from "@/components/ui/container";
 import LoadingSpinner from "@/components/ui/loading-spinner";
 import { paths } from "@/config/paths";
-import { useCart } from "@/features/cart/api/get-cart";
+import { UserDropdown } from "@/features/auth/components/user-dropdown";
 import { MiniCart } from "@/features/cart/components/mini-cart";
-import useMedia from "@/hooks/useMedia";
+import { NavLinks } from "@/features/categories/components/nav-links";
 import { HomeIcon } from "lucide-react";
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 import { Link } from "react-router";
-import { NavLinks } from "./nav-links";
-import { UserDropdown } from "./user-dropdown";
+import NavBarDialog from "./nav-bar-dialog";
 
-export const Navbar = () => {
-  const isLarge = useMedia("lg");
-  const isSmall = useMedia("sm");
-  const [cartOpen, setCartOpen] = useState(false);
-  const { data: cart } = useCart();
+const desktop = window.matchMedia("(min-width: 64rem)");
 
+function subscribe(listener: () => void) {
+  desktop.addEventListener("change", listener);
+  return () => desktop.removeEventListener("change", listener);
+}
+
+export function Navbar() {
+  const isDesktop = useSyncExternalStore(subscribe, () => desktop.matches);
   return (
-    <>
-      <nav className="bg-neutral-900 max-md:border-b max-md:border-neutral-100/20">
-        <Container>
-          <div className="flex h-(--nav-bar-height) items-center justify-between md:border-b md:border-neutral-100/20">
-            {!isLarge && <NavBarDialog />}
-            {isSmall ? (
-              <Link
-                to={paths.home}
-                className="hover:*:*:fill-primary-500 focus-visible:*:*:fill-primary-500 max-lg:mr-auto max-lg:pl-11"
-              >
-                <HomeIcon />
-              </Link>
-            ) : (
-              <Link
-                to={paths.home}
-                className="hover:*:*:stroke-primary-400 focus-visible:*:*:stroke-primary-500 mr-auto pl-4"
-              >
-                <HomeIcon />
-              </Link>
-            )}
-
-            {isLarge && (
-              <SafeRenderWithErrorBlock title="Error loading categories navigation">
-                <NavLinks />
-              </SafeRenderWithErrorBlock>
-            )}
-            <div className="flex items-center gap-4">
-              <SafeRenderWithErrorBlock
-                title="Error loading user dropdown"
-                fallback={<LoadingSpinner size="md" className="mr-12" />}
-              >
-                <UserDropdown />
-              </SafeRenderWithErrorBlock>
-              <button
-                onClick={() => setCartOpen(true)}
-                className="hover:*:fill-primary-500 focus-visible:*:fill-primary-500 relative cursor-pointer"
-                aria-label="Open cart"
-              >
-                <CartIcon title="cart icon" />
-                {cart && cart.itemCount > 0 ? (
-                  <span className="bg-primary-500 absolute -top-2 -right-2 flex h-5 w-5 items-center justify-center rounded-full text-xs font-bold text-white">
-                    {cart.itemCount}
-                  </span>
-                ) : null}
-              </button>
-            </div>
+    <nav className="bg-neutral-900 max-md:border-b max-md:border-neutral-100/20">
+      <Container>
+        <div className="flex h-(--nav-bar-height) items-center justify-between md:border-b md:border-neutral-100/20">
+          {!isDesktop && <NavBarDialog />}
+          <Link
+            to={paths.home}
+            aria-label="Home"
+            className="max-xs:hover:*:*:stroke-primary-400 max-xs:focus-visible:*:*:stroke-primary-500 xs:hover:*:*:fill-primary-500 xs:focus-visible:*:*:fill-primary-500 max-xs:pl-4 xs:max-lg:pl-11 max-lg:mr-auto"
+          >
+            <HomeIcon />
+          </Link>
+          {isDesktop && <NavLinks />}
+          <div className="flex items-center gap-4">
+            <SafeRenderWithErrorBlock
+              title="Error loading user dropdown"
+              fallback={<LoadingSpinner size="md" className="mr-12" />}
+            >
+              <UserDropdown />
+            </SafeRenderWithErrorBlock>
+            <MiniCart />
           </div>
-        </Container>
-      </nav>
-      <MiniCart open={cartOpen} onOpenChange={setCartOpen} />
-    </>
+        </div>
+      </Container>
+    </nav>
   );
-};
+}
