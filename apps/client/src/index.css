@@ -4,167 +4,21 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --breakpoint-xs: 36rem;
-
-  --color-neutral-100: #ffffff;
-  --color-neutral-200: #f1f1f1;
-  --color-neutral-300: #979797;
-  --color-neutral-400: #cfcfcf;
-  --color-neutral-500: #4c4c4c;
-  --color-neutral-600: #1e1e1e;
-  --color-neutral-700: #191919;
-  --color-neutral-800: #101010;
-  --color-neutral-900: #000000;
-
-  --color-primary-400: #fbaf85;
-  --color-primary-500: #d87d4a;
-  --color-primary-700: #cd2c2c;
-
-  --text-xs: 0.8125rem;
-  --text-sm: 0.875rem;
-  --text-base: 0.9375rem;
-  --text-lg: 1.125rem;
-  --text-xl: 1.5rem;
-  --text-2xl: 1.75rem;
-  --text-3xl: 2.25rem;
-  --text-4xl: 2.5rem;
-  --text-5xl: 3.5rem;
-  --text-6xl: 4.5rem;
-  --text-7xl: 5.25rem;
-
-  --font-Manrope: Manrope, sans-serif;
-
-  --tracking-100: 0em;
-  --tracking-200: 0.025em;
-  --tracking-300: 0.04em;
-  --tracking-400: 0.05em;
-  --tracking-500: 0.055em;
-  --tracking-600: 0.1em;
-  --tracking-700: 0.15em;
-  --tracking-800: 0.5em;
-  --tracking-900: 0.7em;
-
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-  --color-foreground: var(--foreground);
-  --color-background: var(--background);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-}
-
-/*
-  The default border color has changed to `currentColor` in Tailwind CSS v4,
-  so we've added these compatibility styles to make sure everything still
-  looks the same as it did with Tailwind CSS v3.
-
-  If we ever want to remove these styles, we need to add an explicit border
-  color utility to any element that depends on these defaults.
-*/
-@layer base {
-  *,
-  ::after,
-  ::before,
-  ::backdrop,
-  ::file-selector-button {
-    border-color: var(--color-gray-200, currentColor);
-  }
-
-  img,
-  picture,
-  svg {
-    display: block;
-    max-width: 100%;
-    max-height: 100%;
-    font-style: italic;
-  }
+  --color-primary: var(--color-slate-950);
+  --color-primary-foreground: var(--color-white);
+  --color-foreground: var(--color-slate-950);
+  --color-muted-foreground: var(--color-slate-600);
+  --color-ring: var(--color-blue-700);
+  --color-input: var(--color-slate-500);
+  --color-destructive: var(--color-red-700);
 }
 
 @layer base {
-  :root {
-    --container-max-width: 70rem;
-  }
-}
-
-@layer components {
-  .custom-container {
-    --max-width: var(--container-max-width);
-    --padding: calc(var(--spacing) * 6);
-    width: min(var(--max-width), 100% - (var(--padding) * 2));
-    margin-inline: auto;
-    @media screen and (min-width: theme("breakpoint-sm")) {
-      --padding: calc(var(--spacing) * 10);
-    }
-  }
-}
-
-:root {
-  --radius: 0.625rem;
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --nav-bar-height: 5.5rem;
-  @media screen and (min-width: theme("breakpoint-sm")) {
-    --nav-bar-height: 6rem;
-  }
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-}
-
-@layer base {
-  * {
-    @apply border-border outline-ring/50;
-  }
   body {
-    @apply bg-background text-foreground;
+    @apply text-foreground bg-slate-50 antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-4 outline-blue-700;
   }
 }

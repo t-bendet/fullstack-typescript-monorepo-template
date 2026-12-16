@@ -6,7 +6,7 @@ function FieldGroup({ className, ...props }: React.ComponentProps<"div">) {
     <div
       data-slot="field-group"
       className={cn(
-        "group/field-group @container/field-group flex w-full flex-col gap-7 data-[slot=checkbox-group]:gap-3 [&>[data-slot=field-group]]:gap-4",
+        "group/field-group @container/field-group flex w-full flex-col gap-5 data-[slot=checkbox-group]:gap-3 [&>[data-slot=field-group]]:gap-4",
         className,
       )}
       {...props}
@@ -20,7 +20,7 @@ function Field({ className, ...props }: React.ComponentProps<"div">) {
       role="group"
       data-slot="field"
       className={cn(
-        "group/field data-[invalid=true]:text-destructive flex w-full flex-col gap-3 [&>*]:w-full [&>.sr-only]:w-auto",
+        "group/field data-[invalid=true]:text-destructive flex w-full flex-col gap-2 [&>*]:w-full [&>.sr-only]:w-auto",
         className,
       )}
       {...props}
@@ -62,8 +62,10 @@ function FieldDescription({ className, ...props }: React.ComponentProps<"p">) {
 }
 
 function FieldError({
+  id,
   errors,
 }: {
+  id: string;
   errors: Array<{ message?: string } | undefined>;
 }) {
   const messages = [
@@ -75,6 +77,7 @@ function FieldError({
 
   return (
     <div
+      id={id}
       role="alert"
       data-slot="field-error"
       className="text-destructive text-sm font-normal"

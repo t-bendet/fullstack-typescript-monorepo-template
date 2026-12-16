@@ -21,13 +21,11 @@ The database client filters inactive users on reads, hashes passwords on direct 
 
 Express forwards rejected handlers to the [error middleware](../apps/server/src/http/errors.ts). It maps Prisma and Zod errors to the [shared error format](../packages/domain/src/app-error.ts). An unrecognized failure gets a generic production message. Only development responses include a stack. The public health endpoint has its own monitoring format.
 
-In the browser, [request](../apps/client/src/lib/api-client.ts) accepts a response schema and Axios options. Pass the query cancellation signal through. The [normalizer](../apps/client/src/lib/errors.ts) interprets HTTP, network and schema failures. Queries retry server and network failures up to twice. The [component boundary](../apps/client/src/components/errors/safe-render-with-error-block.tsx) offers a local retry and rethrows critical failures to the enclosing boundary. Forms display field validation errors and report submission failures through a toast.
+In the browser, [request](../apps/client/src/lib/api-client.ts) accepts a response schema and Axios options. Pass the query cancellation signal through. The [normalizer](../apps/client/src/lib/errors.ts) interprets HTTP, network and schema failures. Queries retry server and network failures up to twice. The [application fallback](../apps/client/src/components/errors/main.tsx) lets users reload after a startup failure. Forms display field validation errors and report submission failures through a toast.
 
-## Sessions and carts
+## Browser sessions
 
-[Session data](../apps/client/src/features/session.ts) is either a public user or null. The router loads it alongside category prefetching. [Session changes](../apps/client/src/features/session-change.ts) run in sequence. On success they cancel older session reads, cancel and remove queries under `privateQueryKey`, and store the new session. Public queries survive. A [cart mutation](../apps/client/src/features/cart/api/cart.ts) only updates the cache if the initiating session is still current. Each cart cache key includes the user ID or the guest identity.
-
-The [guest cart](../apps/client/src/features/cart/api/local-cart.ts) reads saved items from browser storage. It uses product IDs for item changes. Server carts use cart item IDs. Both use the [cart contract](../packages/domain/src/cart.ts) to combine repeated IDs and compute totals. The [server merge](../apps/server/src/cart/service.ts) increments quantities in a transaction. A direct add rejects a missing product. Authentication leaves guest storage untouched. The mounted storefront reads the cart for the current session independently.
+[Session data](../apps/client/src/features/session.ts) is either a public user or null. The router loads it before rendering the page. [Session changes](../apps/client/src/features/session-change.ts) run in sequence. On success they cancel older session reads, cancel and remove queries under `privateQueryKey`, and store the new session. Public queries survive.
 
 ## Build boundaries
 

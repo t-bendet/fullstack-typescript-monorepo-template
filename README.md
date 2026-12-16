@@ -1,6 +1,6 @@
 # Full-stack TypeScript template
 
-A React 19 and Express 5 starter with signup, login, session cookies, category navigation and a cart. The browser and API use the same Zod contracts. Prisma stores accounts, products and carts in MongoDB.
+A React 19 and Express 5 starter with signup, login and session cookies. The browser and API use the same Zod contracts. Prisma stores accounts, products and carts in MongoDB.
 
 ## Run locally
 
@@ -42,12 +42,12 @@ Seeding is optional. It inserts missing examples, including administrator accoun
 
 ## What to change
 
-- [Client routes](apps/client/src/app/router.ts) load the home, signup, login and fallback pages. Account and checkout links are placeholders inherited from the storefront.
-- [Feature folders](apps/client/src/features) contain forms, queries and cart behavior. The [HTTP client](apps/client/src/lib/api-client.ts) validates responses.
+- [Client routes](apps/client/src/app/router.ts) load the home, signup, login and fallback pages. Home shows the current user or links to log in and sign up.
+- [Feature folders](apps/client/src/features) contain forms and session queries. The [HTTP client](apps/client/src/lib/api-client.ts) validates responses.
 - [API paths](packages/domain/src/api-paths.ts) and [schemas](packages/domain/src) define the shared contract. The [server](apps/server/src) groups handlers and queries by feature.
 - [Prisma models](packages/database/prisma/schema) define persistence. Client-only changes can build without Prisma or a database URL.
 
-See the [implementation guide](docs/architecture.md) for access rules, error handling, cart behavior and build details. The [decision log](docs/refactor-decisions.md) records the refactor.
+See the [implementation guide](docs/architecture.md) for access rules, error handling, session changes and build details. The [decision log](docs/refactor-decisions.md) records the refactor.
 
 ## Deployment
 

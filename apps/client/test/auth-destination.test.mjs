@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { authReturnPath } from "../src/config/paths.ts";
 
 test("authentication returns to a local page or defaults to home", () => {
-  const destination = "/checkout?step=review#cart";
+  const destination = "/example?view=details#overview";
   assert.equal(
     authReturnPath(new URLSearchParams({ redirectTo: destination })),
     destination,
@@ -15,6 +15,8 @@ test("authentication returns to a local page or defaults to home", () => {
     "//example.com",
     "/\\example.com",
     "/\t/example.com",
+    "/\r/example.com",
+    "/\n/example.com",
   ]) {
     assert.equal(
       authReturnPath(new URLSearchParams({ redirectTo: unsafe })),

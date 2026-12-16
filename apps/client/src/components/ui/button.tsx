@@ -5,28 +5,15 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "@/lib/cn";
 
 const buttonVariants = cva(
-  " inline-flex items-center font-bold  cursor-pointer tracking-600 justify-center gap-2 whitespace-nowrap text-xs uppercase  transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-neutral-950 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0 dark:focus-visible:ring-neutral-300",
+  "inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-4 text-sm font-semibold transition-colors disabled:pointer-events-none disabled:opacity-60 [&_svg]:size-4",
   {
     variants: {
       variant: {
-        default:
-          "bg-neutral-900 text-neutral-50 shadow-sm hover:bg-neutral-900/90 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-50/90",
-        accent:
-          "bg-primary-500 text-neutral-100 shadow-xs hover:bg-primary-400 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-50/90",
-        outline:
-          "border text-neutral-900 border-neutral-900 bg-transparent shadow-xs hover:bg-neutral-900 hover:text-neutral-100 dark:border-neutral-800 dark:bg-neutral-950 dark:hover:bg-neutral-800 dark:hover:text-neutral-50",
-        link: "text-neutral-900 text-[15px] opacity-50 underline-offset-4 hover:underline dark:text-neutral-50",
-      },
-      size: {
-        default: "h-12  px-7",
-        sm: "h-8 px-3 text-xs",
-        lg: "h-12  w-full",
+        default: "bg-primary text-primary-foreground hover:bg-slate-700",
+        outline: "border border-slate-300 bg-white hover:bg-slate-100",
       },
     },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
+    defaultVariants: { variant: "default" },
   },
 );
 
@@ -38,15 +25,11 @@ interface ButtonProps
 export function Button({
   className,
   variant,
-  size,
   asChild = false,
   ...props
 }: ButtonProps) {
   const Comp = asChild ? Slot : "button";
   return (
-    <Comp
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
-    />
+    <Comp className={cn(buttonVariants({ variant, className }))} {...props} />
   );
 }

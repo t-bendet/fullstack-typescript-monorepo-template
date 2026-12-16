@@ -1,27 +1,23 @@
 import { Link } from "react-router";
 import { paths } from "@/config/paths";
-import { Container } from "@/components/ui/container";
+import { Button } from "@/components/ui/button";
 import { Metadata } from "@/components/seo/metadata";
 
-const NotFoundRoute = () => {
+export function Component() {
   return (
-    <Container>
+    <div className="text-center">
       <Metadata
-        title="Page Not Found"
+        title="Page not found"
         description="The requested page could not be found."
         noIndex
       />
-      <div className="mt-22 flex flex-col items-center gap-3 bg-neutral-900 py-6 font-semibold">
-        <h1 className="text-primary-700 text-3xl">404 - Not Found</h1>
-        <p className="text-2xl">
-          Sorry, the page you are looking for does not exist.
-        </p>
-        <Link to={paths.home} replace className="text-primary-500">
-          Go to Home
+      <p className="text-sm font-medium text-slate-600">404</p>
+      <h1 className="mt-2 mb-6 text-2xl font-semibold">Page not found</h1>
+      <Button asChild>
+        <Link to={paths.home} replace>
+          Back to home
         </Link>
-      </div>
-    </Container>
+      </Button>
+    </div>
   );
-};
-
-export { NotFoundRoute as Component };
+}
