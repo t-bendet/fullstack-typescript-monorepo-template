@@ -12,9 +12,4 @@ export const apiPaths = {
   deleteMe: "/users/deleteMe",
   users: "/users",
   user: "/users/:id",
-  categories: "/categories",
-  category: "/categories/:id",
-  cart: "/cart",
-  cartSync: "/cart/sync",
-  cartItem: (cartItemId: string) => `/cart/items/${cartItemId}`,
 } as const;

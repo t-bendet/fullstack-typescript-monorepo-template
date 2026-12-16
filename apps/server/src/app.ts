@@ -6,8 +6,6 @@ import express, { type Express } from "express";
 import helmet from "helmet";
 import morgan from "morgan";
 import { authRoutes } from "./auth/routes.js";
-import { cartRoutes } from "./cart/routes.js";
-import { categoryRoutes } from "./categories/routes.js";
 import { errorHandler } from "./http/errors.js";
 import { apiLimiter } from "./http/rate-limits.js";
 import { userRoutes } from "./users/routes.js";
@@ -50,7 +48,7 @@ app.get(API_PREFIX + apiPaths.health, (_req, res) => {
     uptime: process.uptime(),
   });
 });
-app.use(API_PREFIX, authRoutes, userRoutes, categoryRoutes, cartRoutes);
+app.use(API_PREFIX, authRoutes, userRoutes);
 
 app.use((req, _res, next) => {
   next(
