@@ -27,7 +27,7 @@ The starter no longer includes the storefront. All routes under `/api/v1/cart` a
   - `packages/database/src/client.ts:21` uses empty extensions and untyped operations. Inactive users are excluded inconsistently from lists and counts. Password hashing depends on the confirmation field. JWT precision belongs with token verification, not a one-second persistence offset.
 - Use native Prisma ESM generation, package the engine and keep reset explicit.
   - `packages/database/scripts/fix-prisma-imports-robust.cjs:29` walks guessed output trees twice. `prisma.config.ts:16` requires a connection string even to generate code.
-  - `src/seed/index.ts:11` drops data and indexes during ordinary seeding. Product fixtures require an incorrectly typed category result and user results are discarded. Keep sample data repeatable without overwriting existing accounts.
+  - Earlier setup scripts could drop data and indexes or provision accounts with shared credentials. The [current schema](../packages/database/README.md) starts empty and requires deliberate administrator provisioning.
   - `docker-compose.yml` starts a standalone database despite transaction usage. `apps/server/src/utils/env.ts:8` rejects the example local URL and assumes one order of Atlas parameters. `index.ts:15` listens before connecting and repeats logging. Keep explicit startup failure and shutdown handling.
 
 ## Client
@@ -59,8 +59,8 @@ The starter no longer includes the storefront. All routes under `/api/v1/cart` a
   - Three limiters returned two unrelated error formats, losing retry guidance. Share the HTTP 429 error path. Use the public projection to reject private or unknown sort keys before Prisma sees them.
 - Remove only transferred quantities from guest storage.
   - Clearing the entire saved cart after a successful request discarded additions from another tab. A regression test now pauses the request and adds both an existing product and a new one.
-- Generate the database client before seeding and build the native engine on the target platform.
-  - Seeding assumed a previous build had populated an ignored directory. A shared Turbo cache could also restore an engine for the wrong operating system. The database build bypasses that cache.
+- Build the native engine on the target platform.
+  - A shared Turbo cache could restore an engine for the wrong operating system. The database build bypasses that cache.
 
 ## Retained behavior
 

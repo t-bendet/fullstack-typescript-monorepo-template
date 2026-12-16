@@ -79,10 +79,6 @@
       "cache": false,
       "passThroughEnv": ["DATABASE_URL"]
     },
-    "db:seed": {
-      "cache": false,
-      "passThroughEnv": ["DATABASE_URL"]
-    },
     "test": {
       "dependsOn": ["^build"],
       "cache": false

@@ -244,9 +244,6 @@ importers:
       prisma:
         specifier: ^6.19.0
         version: 6.19.1(typescript@5.9.3)
-      tsx:
-        specifier: ^4.20.6
-        version: 4.21.0
       typescript:
         specifier: 5.9.3
         version: 5.9.3
