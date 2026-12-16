@@ -13,7 +13,7 @@ export function readToken(req: Request): string | null {
 function options(req: Request): CookieOptions {
   return {
     httpOnly: true,
-    secure: req.secure,
+    secure: env.NODE_ENV === "production" || req.secure,
     // In production the client can be on another site. Browsers require TLS for SameSite=None.
     sameSite: env.NODE_ENV === "production" ? "none" : "lax",
   };

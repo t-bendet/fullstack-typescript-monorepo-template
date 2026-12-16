@@ -32,7 +32,8 @@
         "PORT",
         "DATABASE_URL",
         "JWT_*",
-        "ALLOWED_ORIGINS"
+        "ALLOWED_ORIGINS",
+        "TRUST_PROXY_HOPS"
       ]
     },
     "@repo/database#dev": {
@@ -61,7 +62,8 @@
         "PORT",
         "DATABASE_URL",
         "JWT_*",
-        "ALLOWED_ORIGINS"
+        "ALLOWED_ORIGINS",
+        "TRUST_PROXY_HOPS"
       ]
     },
     "type-check": {

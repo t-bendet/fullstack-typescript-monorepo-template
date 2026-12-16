@@ -51,9 +51,17 @@ See the [implementation guide](docs/architecture.md) for access rules, error han
 
 ## Deployment
 
-Build the server on the target platform so Prisma packages the matching native query engine. Set the [server variables](apps/server/.env.example) for production and apply the schema separately. The server assumes HTTPS and one trusted proxy hop.
+Build the server on the target platform so Prisma packages the matching native query engine. Set the [server variables](apps/server/.env.example) for production and apply the schema separately.
 
-Serve `apps/client/dist` with a fallback to `index.html` for client routes. Forward `/api` to the server. For a cross-origin client, set `VITE_APP_API_URL` to the full API base URL at build time and include the client origin in `ALLOWED_ORIGINS`.
+**Breaking change for proxy deployments.** The server used to trust one hop. By default it now trusts none (`TRUST_PROXY_HOPS=0`) and uses the socket address and protocol. Behind a proxy, set this to the exact number of trusted hops, for example `1` for a single TLS terminator. Only decimal digits are accepted. Without this setting, clients behind a proxy share its rate limits.
+
+Block direct access to the backend and require the same hop count on every path. The edge must overwrite incoming `X-Forwarded-For` and `X-Forwarded-Proto` with the client address and original protocol. Subsequent trusted proxies must append the previous hop's address and preserve the original protocol. A shorter path or unsanitized headers can let clients spoof these values.
+
+Serve `apps/client/dist` with a fallback to `index.html` for client routes. Forward `/api` to the server. For a cross-origin client, set `VITE_APP_API_URL` to the full API base URL at build time and send credentials. List every trusted browser origin (including the public origin for same-origin writes) in `ALLOWED_ORIGINS`, separated by commas, with scheme and optional port but no path.
+
+Use HTTPS for both public endpoints. Production sets and clears the HTTP-only session cookie with `Secure` and `SameSite=None` even when the final hop uses HTTP. Browsers may still block third-party cookies. Local HTTP development uses `SameSite=Lax` without `Secure`.
+
+The server rejects unlisted origins before handling requests, even for form posts that skip preflight. Keep `null` off the allowlist because unrelated sandboxed pages can share that origin. Requests without an Origin header are allowed for non-browser clients. This check relies on browsers sending the header and on proxies preserving it. It cannot protect against compromised trusted sites or replace authentication. Consider CSRF tokens for sensitive writes.
 
 ## License
 
