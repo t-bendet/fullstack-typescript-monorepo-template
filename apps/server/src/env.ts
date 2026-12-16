@@ -7,6 +7,12 @@ const config = z
   .object({
     NODE_ENV: z.enum(["development", "production"]),
     PORT: port,
+    TRUST_PROXY_HOPS: z
+      .string()
+      .regex(/^[0-9]+$/)
+      .transform(Number)
+      .pipe(z.int().nonnegative())
+      .default(0),
     DATABASE_URL: z
       .string()
       .regex(

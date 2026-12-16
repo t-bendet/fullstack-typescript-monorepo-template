@@ -14,8 +14,7 @@ import { userRoutes } from "./users/routes.js";
 
 const app: Express = express();
 app.set("query parser", "extended");
-// This assumes one trusted reverse proxy between the client and Express.
-app.set("trust proxy", 1);
+app.set("trust proxy", env.TRUST_PROXY_HOPS);
 
 const allowedOrigins = new Set(env.ALLOWED_ORIGINS);
 if (env.NODE_ENV === "development") {
@@ -28,7 +27,7 @@ app.use(
       if (!origin || allowedOrigins.has(origin)) {
         callback(null, true);
       } else {
-        callback(new Error("Not allowed by CORS"));
+        callback(new AppError("Origin not allowed.", ErrorCode.FORBIDDEN));
       }
     },
     credentials: true,
