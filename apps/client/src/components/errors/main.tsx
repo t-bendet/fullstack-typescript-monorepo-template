@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 export const MainErrorFallback = () => {
   return (
     <div
-      className="flex h-screen w-screen flex-col items-center justify-center bg-neutral-800 text-red-500"
+      className="flex min-h-dvh flex-col items-center justify-center px-4 text-center"
       role="alert"
     >
       <Metadata
@@ -12,11 +12,8 @@ export const MainErrorFallback = () => {
         description="The application could not load. Please try again."
         noIndex
       />
-      <h2 className="text-lg font-semibold">Something went wrong</h2>
-      <Button
-        className="bg-primary-500 hover:bg-primary-400 mt-4"
-        onClick={() => window.location.assign(window.location.origin)}
-      >
+      <h1 className="text-lg font-semibold">Something went wrong</h1>
+      <Button className="mt-4" onClick={() => window.location.reload()}>
         Refresh
       </Button>
     </div>

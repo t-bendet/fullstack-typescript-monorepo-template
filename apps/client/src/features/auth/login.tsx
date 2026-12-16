@@ -14,20 +14,20 @@ function LoginPage() {
     defaultValues: { email: "", password: "" },
     validationLogic: revalidateLogic(),
     validators: { onDynamic: loginInput },
-    onSubmit: useAuthSubmit(login.mutateAsync, "Login Failed"),
+    onSubmit: useAuthSubmit(login.mutateAsync, "Login failed"),
   });
   return (
     <>
       <Metadata
-        title="Login"
+        title="Log in"
         description="Log in with your email address and password."
         noIndex
       />
       <AuthCard
         id="login-form"
-        title="Welcome Back"
-        description="Login with your account"
-        submit="Login"
+        title="Welcome back"
+        description="Log in with your email and password."
+        submit="Log in"
         pending={login.isPending}
         onSubmit={form.handleSubmit}
         alternative={
@@ -45,15 +45,8 @@ function LoginPage() {
               field={field}
               type="password"
               label="Password"
-              placeholder="Enter your password"
-            >
-              <a
-                href="#"
-                className="text-sm underline-offset-4 hover:underline"
-              >
-                Forgot your password?
-              </a>
-            </AuthField>
+              autoComplete="current-password"
+            />
           )}
         </form.Field>
       </AuthCard>

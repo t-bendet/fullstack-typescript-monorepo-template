@@ -30,7 +30,7 @@ const toastVariants = cva(
         default:
           "border bg-white text-neutral-950 dark:bg-neutral-950 dark:text-neutral-50",
         destructive:
-          "destructive group border-red-500 bg-red-500 text-neutral-50 dark:border-red-900 dark:bg-red-900 dark:text-neutral-50",
+          "destructive group border-red-800 bg-red-800 text-neutral-50 dark:border-red-900 dark:bg-red-900 dark:text-neutral-50",
       },
     },
     defaultVariants: {
@@ -60,7 +60,7 @@ function ToastClose({
   return (
     <ToastPrimitives.Close
       className={cn(
-        "absolute top-1 right-1 rounded-md p-1 text-neutral-950/50 opacity-0 transition-opacity group-hover:opacity-100 group-[.destructive]:text-red-300 hover:text-neutral-950 hover:group-[.destructive]:text-red-50 focus:opacity-100 focus:ring-1 focus:outline-hidden focus:group-[.destructive]:ring-red-400 focus:group-[.destructive]:ring-offset-red-600 dark:text-neutral-50/50 dark:hover:text-neutral-50",
+        "absolute top-1 right-1 rounded-md p-1 text-neutral-950 transition-opacity group-hover:opacity-100 group-[.destructive]:text-red-50 hover:text-neutral-950 hover:group-[.destructive]:text-red-50 focus:opacity-100 focus:ring-1 focus:outline-hidden focus:group-[.destructive]:ring-red-400 focus:group-[.destructive]:ring-offset-red-600 dark:text-neutral-50/50 dark:hover:text-neutral-50",
         className,
       )}
       toast-close=""

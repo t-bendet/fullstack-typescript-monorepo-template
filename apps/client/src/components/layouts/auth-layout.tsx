@@ -1,26 +1,18 @@
-import { Section } from "@/components/ui/section";
-import { Button } from "@/components/ui/button";
-import { Container } from "@/components/ui/container";
 import { paths } from "@/config/paths";
 import { ArrowLeft } from "lucide-react";
 import { Link, Outlet } from "react-router";
 
-function AuthLayout() {
+export function Component() {
   return (
-    <main className="bg-muted flex min-h-svh flex-col items-center gap-6 px-6 pt-10 md:pt-26">
-      <Container classes="w-full max-w-md">
-        <Button variant="link" asChild className="mb-4 gap-2 px-0">
-          <Link to={paths.home}>
-            <ArrowLeft className="size-4" />
-            Back to Home
-          </Link>
-        </Button>
-      </Container>
-      <Section classes="tracking-200 max-w-md min-w-xs">
-        <Outlet />
-      </Section>
-    </main>
+    <>
+      <Link
+        to={paths.home}
+        className="mb-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-950"
+      >
+        <ArrowLeft size={16} aria-hidden="true" />
+        Back to home
+      </Link>
+      <Outlet />
+    </>
   );
 }
-
-export { AuthLayout as Component };

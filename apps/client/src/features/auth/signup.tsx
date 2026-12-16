@@ -15,25 +15,25 @@ function SignupPage() {
     defaultValues: { name: "", email: "", password: "", passwordConfirm: "" },
     validationLogic: revalidateLogic(),
     validators: { onDynamic: signupInput },
-    onSubmit: useAuthSubmit(signup.mutateAsync, "Signup Failed"),
+    onSubmit: useAuthSubmit(signup.mutateAsync, "Signup failed"),
   });
   return (
     <>
       <Metadata
-        title="Create Account"
+        title="Create account"
         description="Create an account with your name, email address and password."
         noIndex
       />
       <AuthCard
         id="signup-form"
         title="Create your account"
-        description="Enter your information to create your account"
-        submit="Create Account"
+        description="Sign up with your name and email."
+        submit="Create account"
         pending={signup.isPending}
         onSubmit={form.handleSubmit}
         alternative={
           <>
-            Already have an account? <Link to={paths.login}>Login</Link>
+            Already have an account? <Link to={paths.login}>Log in</Link>
           </>
         }
       >
@@ -42,8 +42,8 @@ function SignupPage() {
             <AuthField
               field={field}
               type="text"
-              label="Full Name"
-              placeholder="John Doe"
+              label="Full name"
+              autoComplete="name"
             />
           )}
         </form.Field>
@@ -53,7 +53,13 @@ function SignupPage() {
         <Field className="grid gap-4">
           <form.Field name="password">
             {(field) => (
-              <AuthField field={field} type="password" label="Password" />
+              <AuthField
+                field={field}
+                type="password"
+                autoComplete="new-password"
+                hintId="password-hint"
+                label="Password"
+              />
             )}
           </form.Field>
           <form.Field name="passwordConfirm">
@@ -61,14 +67,16 @@ function SignupPage() {
               <AuthField
                 field={field}
                 type="password"
-                label="Confirm Password"
+                autoComplete="new-password"
+                hintId="password-hint"
+                label="Confirm password"
               />
             )}
           </form.Field>
         </Field>
-        <FieldDescription>
-          Must be at least {signupInput.shape.password.minLength} characters
-          long.
+        <FieldDescription id="password-hint">
+          Use {signupInput.shape.password.minLength} to{" "}
+          {signupInput.shape.password.maxLength} characters for your password.
         </FieldDescription>
       </AuthCard>
     </>

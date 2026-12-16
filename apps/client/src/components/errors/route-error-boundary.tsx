@@ -1,6 +1,5 @@
 import { Metadata } from "@/components/seo/metadata";
 import { Button } from "@/components/ui/button";
-import { Container } from "@/components/ui/container";
 import { paths } from "@/config/paths";
 import { isCriticalError, normalizeError } from "@/lib/errors";
 import { ErrorCode } from "@repo/domain";
@@ -20,47 +19,43 @@ export function RouteErrorBoundary() {
     message = error.data || "An error occurred";
 
     if (statusCode === 404) {
-      title = "Page Not Found";
+      title = "Page not found";
       message = "The page you're looking for doesn't exist.";
     }
   } else {
     const normalizedError = normalizeError(error);
     statusCode = normalizedError.statusCode;
-    title = "Request Failed";
+    title = "Request failed";
     message = normalizedError.message;
 
     if (normalizedError.code === ErrorCode.NOT_FOUND) {
-      title = "Not Found";
+      title = "Not found";
     }
 
     if (isCriticalError(normalizedError)) {
-      title = "Critical Application Error";
+      title = "Critical application error";
       message = "A critical error occurred. Please try again later.";
     }
   }
 
   return (
-    <Container classes="flex min-h-[50vh] items-center justify-center">
+    <div role="alert">
       <Metadata
         title={title}
         description="The requested page could not be loaded."
         noIndex
       />
       <div className="text-center">
-        <h1 className="text-primary-500 mb-4 text-6xl font-bold">
-          {statusCode}
-        </h1>
-        <h2 className="mb-2 text-2xl font-semibold text-neutral-900">
-          {title}
-        </h2>
-        <p className="mb-6 text-neutral-600">{message}</p>
+        <h1 className="text-primary mb-4 text-6xl font-bold">{statusCode}</h1>
+        <h2 className="mb-2 text-2xl font-semibold text-slate-900">{title}</h2>
+        <p className="mb-6 text-slate-600">{message}</p>
         <div className="flex justify-center gap-4">
           <Button onClick={() => navigate(-1)} variant="outline">
-            Go Back
+            Go back
           </Button>
-          <Button onClick={() => navigate(paths.home)}>Go Home</Button>
+          <Button onClick={() => navigate(paths.home)}>Go home</Button>
         </div>
       </div>
-    </Container>
+    </div>
   );
 }

@@ -1,7 +1,7 @@
 import { Field, FieldError, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Eye, EyeOff } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { useState } from "react";
 
 type AuthFieldProps = {
   field: {
@@ -20,7 +20,8 @@ type AuthFieldProps = {
   label: string;
   type: "text" | "password" | "email";
   placeholder?: string;
-  children?: ReactNode;
+  autoComplete: string;
+  hintId?: string;
 };
 
 export function AuthField({
@@ -28,7 +29,8 @@ export function AuthField({
   label,
   type,
   placeholder,
-  children,
+  autoComplete,
+  hintId,
 }: AuthFieldProps) {
   const [visible, setVisible] = useState(false);
   const password = type === "password";
@@ -42,7 +44,12 @@ export function AuthField({
       value={value}
       onBlur={field.handleBlur}
       onChange={(event) => field.handleChange(event.target.value)}
+      autoComplete={autoComplete}
       aria-invalid={invalid}
+      aria-describedby={
+        [hintId, invalid && field.name + "-error"].filter(Boolean).join(" ") ||
+        undefined
+      }
       placeholder={placeholder}
       className={password ? "pr-16" : undefined}
       type={password && visible ? "text" : type}
@@ -51,31 +58,26 @@ export function AuthField({
   );
   return (
     <Field data-invalid={invalid}>
-      {children ? (
-        <div className="flex flex-wrap justify-between">
-          {fieldLabel}
-          {children}
-        </div>
-      ) : (
-        fieldLabel
-      )}
+      {fieldLabel}
       {password ? (
         <div className="relative">
           {input}
           <button
             type="button"
-            className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer p-1 text-neutral-500/70 hover:text-neutral-700 focus-visible:outline-none"
+            className="absolute top-1/2 right-0 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-md text-slate-600 hover:text-slate-950"
             onClick={() => setVisible((value) => !value)}
-            aria-pressed={visible}
-            aria-label={visible ? "Hide password" : "Show password"}
+            aria-controls={field.name}
+            aria-label={(visible ? "Hide " : "Show ") + label.toLowerCase()}
           >
-            {visible ? <EyeOff size={14} /> : <Eye size={14} />}
+            {visible ? <EyeOff size={18} /> : <Eye size={18} />}
           </button>
         </div>
       ) : (
         input
       )}
-      {invalid && <FieldError errors={meta.errors} />}
+      {invalid && (
+        <FieldError id={field.name + "-error"} errors={meta.errors} />
+      )}
     </Field>
   );
 }
@@ -86,7 +88,8 @@ export function EmailField({ field }: Pick<AuthFieldProps, "field">) {
       field={field}
       type="email"
       label="Email"
-      placeholder="m@example.com"
+      autoComplete="email"
+      placeholder="you@example.com"
     />
   );
 }
