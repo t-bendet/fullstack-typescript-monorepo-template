@@ -1,6 +1,6 @@
 # Full-stack TypeScript template
 
-A React 19 and Express 5 starter with signup, login and session cookies. The browser and API use the same Zod contracts. Prisma stores accounts, products and carts in MongoDB.
+A React 19 and Express 5 starter with signup, login and session cookies. The browser and API use the same Zod contracts. Prisma stores user accounts in MongoDB.
 
 ## Run locally
 
@@ -17,13 +17,12 @@ Set a random `JWT_SECRET` of at least 32 characters in `apps/server/.env`. Both 
 
 ```sh
 pnpm db:push
-pnpm db:seed
 pnpm dev
 ```
 
 Open [the client](http://localhost:5173) or check [API health](http://localhost:8000/api/v1/health). The client proxies `/api` to port 8000 by default. See [client settings](apps/client/.env.example) to change the ports, proxy target or API base URL.
 
-Seeding is optional. It inserts missing examples, including administrator accounts with a shared sample password. **Only seed a development database.** See the [database guide](packages/database/README.md) for reset and schema commands.
+A new database starts empty. Sign up to create a regular user. See the [database guide](packages/database/README.md) to provision the first administrator or review the breaking schema change. Upgrading does not revoke existing demo credentials.
 
 ## Commands
 

@@ -49,6 +49,21 @@ test("removed routes use the standard unknown-route response", async () => {
   }
 });
 
+test("public signup rejects a caller-supplied administrator role", async () => {
+  const { error } = await expectError("/auth/signup", 400, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: "Test user",
+      email: "user@example.com",
+      password: "long-enough",
+      passwordConfirm: "long-enough",
+      role: "ADMIN",
+    }),
+  });
+  assert.equal(error.code, "VALIDATION_ERROR");
+});
+
 test("signup reports a mismatched password at the confirmation field", async () => {
   const { error } = await expectError("/auth/signup", 400, {
     method: "POST",
