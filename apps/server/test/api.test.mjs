@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { ErrorResponseSchema } from "@repo/domain";
+import { ErrorResponseSchema, UserGetAllRequestSchema } from "@repo/domain";
+import { listOptions } from "../src/data/list.ts";
 import { startApi } from "./server.mjs";
 
 const base = await startApi();
@@ -24,11 +25,28 @@ test("a broken session is anonymous for status but unauthorized on protected rou
 });
 
 test("access checks precede input validation on protected writes", async () => {
-  const { error } = await expectError("/cart/items/invalid", 401, {
-    method: "PATCH",
-  });
-  assert.equal(error.code, "UNAUTHORIZED");
-  await expectError("/categories", 401, { method: "POST" });
+  for (const [method, path] of [
+    ["PATCH", "/users/invalid"],
+    ["POST", "/users"],
+  ]) {
+    const { error } = await expectError(path, 401, { method });
+    assert.equal(error.code, "UNAUTHORIZED");
+  }
+});
+
+test("removed routes use the standard unknown-route response", async () => {
+  for (const [path, methods] of [
+    ["/cart", ["GET", "POST", "DELETE"]],
+    ["/cart/sync", ["POST"]],
+    ["/cart/items/invalid", ["PATCH", "DELETE"]],
+    ["/categories", ["GET", "POST"]],
+    ["/categories/invalid", ["GET", "PATCH", "DELETE"]],
+  ]) {
+    for (const method of methods) {
+      const { error } = await expectError(path, 404, { method });
+      assert.equal(error.code, "NOT_FOUND");
+    }
+  }
 });
 
 test("signup reports a mismatched password at the confirmation field", async () => {
@@ -50,9 +68,49 @@ test("signup reports a mismatched password at the confirmation field", async () 
   );
 });
 
-test("category listing rejects invalid page sizes and unsupported sort fields", async () => {
-  for (const query of ["limit=0", "sort=-unknown", "sort=thumbnail"]) {
-    const { error } = await expectError("/categories?" + query, 400);
-    assert.equal(error.code, "VALIDATION_ERROR");
+test("user list queries validate pagination and restrict selection and sorting to public fields", async () => {
+  const { publicUser } = await import("../src/users/service.ts");
+  for (const query of [{ limit: "0" }, { page: "-1" }, { limit: "2.5" }]) {
+    assert.equal(
+      UserGetAllRequestSchema.safeParse({ params: {}, query }).success,
+      false,
+    );
+  }
+
+  const { query } = UserGetAllRequestSchema.parse({
+    params: {},
+    query: {
+      page: "2",
+      limit: "3",
+      role: "USER",
+      fields: "name,password",
+      sort: "-createdAt,name",
+    },
+  });
+  const { options, meta } = listOptions(query, publicUser);
+  assert.deepEqual(options, {
+    skip: 3,
+    take: 3,
+    select: { name: true },
+    orderBy: [{ createdAt: "desc" }, { name: "asc" }],
+  });
+  assert.deepEqual(meta(7), {
+    page: 2,
+    limit: 3,
+    total: 7,
+    totalPages: 3,
+    hasNext: true,
+    hasPrev: true,
+  });
+  for (const sort of [
+    "-unknown",
+    "password",
+    "name,-passwordResetToken",
+    "constructor",
+  ]) {
+    assert.throws(() => listOptions({ sort }, publicUser), {
+      code: "VALIDATION_ERROR",
+      statusCode: 400,
+    });
   }
 });

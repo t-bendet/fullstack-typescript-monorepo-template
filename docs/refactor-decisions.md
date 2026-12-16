@@ -2,6 +2,10 @@
 
 The locations below refer to the original template at b3ba59c. Its only test entry point was the root smoke script. No disabled tests were found.
 
+## Breaking API change
+
+The starter no longer includes the storefront. All routes under `/api/v1/cart` and `/api/v1/categories` now return the standard 404 response. The domain package no longer exports their API paths, schemas, types, calculation helpers or commerce error codes. Remove these imports and requests when upgrading. The earlier decisions below describe the previous implementation.
+
 ## Shared contracts
 
 - Make Zod schemas the source of request and response types. Keep Prisma in the database and server.
@@ -60,7 +64,7 @@ The locations below refer to the original template at b3ba59c. Its only test ent
 
 ## Retained behavior
 
-The starter exposes cart add and clear operations even though the sample navigation only changes quantities and removes items. The hooks remain available for a product or checkout page. Database resets remain explicit. Prisma needs a primary for transactions, so Compose waits for election. The guest cart still tolerates unavailable storage and a failed transfer does not block login.
+Database resets remain explicit. Prisma needs a primary for transactions, so Compose waits for election.
 
 ## Follow-up review of a997346
 

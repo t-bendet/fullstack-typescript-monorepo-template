@@ -27,20 +27,16 @@ test("public session status recognizes an anonymous visitor", async () => {
   assert.equal(status.data.isAuthenticated, false);
 });
 
-test("category navigation returns a paginated list, including on an empty database", async () => {
-  const categories = await get("/categories");
-  assert.equal(categories.success, true);
-  assert.ok(Array.isArray(categories.data));
-  assert.ok(Number.isInteger(categories.meta.total));
-  assert.ok(categories.meta.total >= categories.data.length);
-  for (const category of categories.data) {
-    assert.ok(category.name);
-    assert.ok(category.thumbnail.src);
-  }
-});
-
-test("an anonymous visitor cannot access a server cart", async () => {
-  const result = await get("/cart", 401);
+test("an anonymous visitor cannot read the current user", async () => {
+  const result = await get("/users/me", 401);
   assert.equal(result.success, false);
   assert.equal(result.error.code, "UNAUTHORIZED");
+});
+
+test("removed endpoints return the standard not-found error", async () => {
+  for (const path of ["/cart", "/categories"]) {
+    const result = await get(path, 404);
+    assert.equal(result.success, false);
+    assert.equal(result.error.code, "NOT_FOUND");
+  }
 });
