@@ -6,7 +6,6 @@ node_modules
 
 coverage
 dist
-.next/
 out/
 build
 
@@ -26,5 +25,3 @@ yarn-error.log*
 
 .turbo
 packages/database/generated
-
-CONCEPTS.md
