@@ -4,7 +4,7 @@ This workspace owns the MongoDB schema and Prisma client. Run commands from the 
 
 ## Local setup
 
-Copy `packages/database/.env.example` to `packages/database/.env`. Set `DATABASE_URL` in that file and in `apps/server/.env` to the same development database on a MongoDB replica set. Prisma uses transactions for writes. Check the target host and database name, including any shell override, before applying schema changes.
+Follow the [local setup](../../README.md#run-locally) to install dependencies and copy both environment examples. Set `DATABASE_URL` in `packages/database/.env` and `apps/server/.env` to the same development database on a MongoDB replica set. Prisma uses transactions for writes. Check the target host and database name, including any shell override, before applying schema changes.
 
 | Command                                  | Effect                                                                                                                           |
 | ---------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -37,4 +37,4 @@ import { prisma } from "@repo/database";
 const users = await prisma.user.findMany();
 ```
 
-The extended client filters inactive users on reads and excludes passwords, password confirmations and active flags from the default user result. Direct user writes hash passwords. Validate the password and its confirmation before writing.
+The extended client filters inactive users on reads and excludes passwords, password confirmations and active flags from the default user result. Direct user writes through this client hash passwords. Editing records in Studio bypasses these application checks. Validate the password and its confirmation before writing.
