@@ -6,7 +6,11 @@ import { Metadata } from "@/components/seo/metadata";
 const NotFoundRoute = () => {
   return (
     <Container>
-      <Metadata title="Page Not Found" noIndex />
+      <Metadata
+        title="Page Not Found"
+        description="The requested page could not be found."
+        noIndex
+      />
       <div className="mt-22 flex flex-col items-center gap-3 bg-neutral-900 py-6 font-semibold">
         <h1 className="text-primary-700 text-3xl">404 - Not Found</h1>
         <p className="text-2xl">

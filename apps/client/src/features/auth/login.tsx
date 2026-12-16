@@ -18,7 +18,11 @@ function LoginPage() {
   });
   return (
     <>
-      <Metadata title="Login" noIndex />
+      <Metadata
+        title="Login"
+        description="Log in with your email address and password."
+        noIndex
+      />
       <AuthCard
         id="login-form"
         title="Welcome Back"

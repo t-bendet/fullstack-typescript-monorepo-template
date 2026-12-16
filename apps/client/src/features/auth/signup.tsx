@@ -19,7 +19,11 @@ function SignupPage() {
   });
   return (
     <>
-      <Metadata title="Create Account" noIndex />
+      <Metadata
+        title="Create Account"
+        description="Create an account with your name, email address and password."
+        noIndex
+      />
       <AuthCard
         id="signup-form"
         title="Create your account"
