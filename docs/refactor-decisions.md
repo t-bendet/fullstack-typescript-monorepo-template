@@ -42,7 +42,7 @@ The locations below refer to the original template at b3ba59c. Its only test ent
 
 - Make build, lint and run commands follow actual dependencies.
   - Legacy ESLint configs, a missing Next.js preset, raw flat-config extends and absent server lint leave packages unchecked. Turbo parallel startup bypasses dependency builds. Type-check scripts and build configs diverge. Client env inputs are absent from the build cache key.
-  - The keep-alive workflow targets a nonexistent products endpoint and masks failures. Template guides duplicate thousands of lines of outdated examples. Point setup and extension guidance at the actual implementation.
+  - Template guides duplicate thousands of lines of outdated examples. Point setup and extension guidance at the actual implementation.
   - `smoke-test.mjs:24` times out only until headers, accepts unauthenticated errors as success and assumes one port. Preserve the public health format and verify the advertised API against a disposable replica set.
 
 ## Review findings
@@ -60,7 +60,7 @@ The locations below refer to the original template at b3ba59c. Its only test ent
 
 ## Retained behavior
 
-The starter exposes cart add and clear operations even though the sample navigation only changes quantities and removes items. The hooks remain available for a product or checkout page. The keep-alive workflow still targets the original demo services. Database resets remain explicit. Prisma needs a primary for transactions, so Compose waits for election. The guest cart still tolerates unavailable storage and a failed transfer does not block login.
+The starter exposes cart add and clear operations even though the sample navigation only changes quantities and removes items. The hooks remain available for a product or checkout page. Database resets remain explicit. Prisma needs a primary for transactions, so Compose waits for election. The guest cart still tolerates unavailable storage and a failed transfer does not block login.
 
 ## Follow-up review of a997346
 

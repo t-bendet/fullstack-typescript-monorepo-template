@@ -5,7 +5,10 @@ import { Section } from "@/components/ui/section";
 function HomePage() {
   return (
     <>
-      <Metadata title="Home" description="Welcome to the monorepo template" />
+      <Metadata
+        title="Home"
+        description="A full-stack TypeScript starter with React, Express and session-based authentication."
+      />
       <Container>
         <Section>
           <div className="py-20 text-center">

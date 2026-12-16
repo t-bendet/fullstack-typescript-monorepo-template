@@ -51,12 +51,10 @@ See the [implementation guide](docs/architecture.md) for access rules, error han
 
 ## Deployment
 
-Build the server on the target platform so Prisma packages the matching native query engine. Set the server variables in [the example](apps/server/.env.example) and apply the schema separately. For a cross-origin client, set `VITE_APP_API_URL` to the full API base URL at build time and include the client origin in `ALLOWED_ORIGINS`. The [Render blueprint](render.yaml) assumes HTTPS and one trusted proxy hop.
+Build the server on the target platform so Prisma packages the matching native query engine. Set the [server variables](apps/server/.env.example) for production and apply the schema separately. The server assumes HTTPS and one trusted proxy hop.
 
-The [keep-alive workflow](.github/workflows/keep-alive.yml) references the original demo services. Replace those URLs or disable the workflow when creating a new project.
+Serve `apps/client/dist` with a fallback to `index.html` for client routes. Forward `/api` to the server. For a cross-origin client, set `VITE_APP_API_URL` to the full API base URL at build time and include the client origin in `ALLOWED_ORIGINS`.
 
 ## License
 
-MIT. Derived from the audiophile-ecommerce-v5 project.
-
-**Last updated** December 14, 2026
+MIT. See [source attribution](docs/attribution.md).

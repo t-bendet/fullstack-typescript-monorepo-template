@@ -14,7 +14,7 @@ import { userRoutes } from "./users/routes.js";
 
 const app: Express = express();
 app.set("query parser", "extended");
-// Render terminates TLS one proxy hop before Express.
+// This assumes one trusted reverse proxy between the client and Express.
 app.set("trust proxy", 1);
 
 const allowedOrigins = new Set(env.ALLOWED_ORIGINS);

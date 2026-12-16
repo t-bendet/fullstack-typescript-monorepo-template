@@ -41,7 +41,11 @@ export function RouteErrorBoundary() {
 
   return (
     <Container classes="flex min-h-[50vh] items-center justify-center">
-      <Metadata title={title} noIndex />
+      <Metadata
+        title={title}
+        description="The requested page could not be loaded."
+        noIndex
+      />
       <div className="text-center">
         <h1 className="text-primary-500 mb-4 text-6xl font-bold">
           {statusCode}
