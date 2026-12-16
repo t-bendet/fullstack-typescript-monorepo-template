@@ -3,7 +3,6 @@ import {
   combineProducts,
   summarizeCart,
   type CartProduct,
-  type SyncCartInput,
   type CartQuantityChange,
 } from "@repo/domain";
 
@@ -52,21 +51,4 @@ export const localCart = {
     return save(readProducts().filter((item) => item.productId !== id));
   },
   clear: () => save([]),
-  async transfer(send: (input: SyncCartInput) => Promise<unknown>) {
-    const items = readProducts().map(({ productId, quantity }) => ({
-      productId,
-      quantity,
-    }));
-    if (!items.length) return;
-    const sent = new Map(
-      items.map(({ productId, quantity }) => [productId, quantity]),
-    );
-    await send({ items });
-    // Another tab can still add items while the transfer is in flight.
-    const remaining = readProducts().map((item) => ({
-      ...item,
-      quantity: item.quantity - (sent.get(item.productId) ?? 0),
-    }));
-    save(remaining.filter((item) => item.quantity > 0));
-  },
 };

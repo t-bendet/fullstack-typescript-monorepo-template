@@ -3,7 +3,6 @@ import {
   apiPaths,
   type AddToCartInput,
   type CartQuantityChange,
-  type SyncCartInput,
   CartResponseSchema,
   EmptyResponseSchema,
   summarizeCart,
@@ -28,12 +27,6 @@ export const serverCart = {
     request(CartResponseSchema, {
       method: "delete",
       url: apiPaths.cartItem(id),
-    }),
-  sync: (data: SyncCartInput) =>
-    request(CartResponseSchema, {
-      method: "post",
-      url: apiPaths.cartSync,
-      data,
     }),
   async clear() {
     await request(EmptyResponseSchema, {
