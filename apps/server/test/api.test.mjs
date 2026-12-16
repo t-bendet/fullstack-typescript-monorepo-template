@@ -34,15 +34,9 @@ test("access checks precede input validation on protected writes", async () => {
   }
 });
 
-test("removed routes use the standard unknown-route response", async () => {
-  for (const [path, methods] of [
-    ["/cart", ["GET", "POST", "DELETE"]],
-    ["/cart/sync", ["POST"]],
-    ["/cart/items/invalid", ["PATCH", "DELETE"]],
-    ["/categories", ["GET", "POST"]],
-    ["/categories/invalid", ["GET", "PATCH", "DELETE"]],
-  ]) {
-    for (const method of methods) {
+test("unknown routes return the standard error across methods", async () => {
+  for (const path of ["/unknown", "/unknown/nested"]) {
+    for (const method of ["GET", "POST", "PATCH", "DELETE"]) {
       const { error } = await expectError(path, 404, { method });
       assert.equal(error.code, "NOT_FOUND");
     }

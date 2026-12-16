@@ -33,8 +33,8 @@ test("an anonymous visitor cannot read the current user", async () => {
   assert.equal(result.error.code, "UNAUTHORIZED");
 });
 
-test("removed endpoints return the standard not-found error", async () => {
-  for (const path of ["/cart", "/categories"]) {
+test("unknown endpoints return the standard not-found error", async () => {
+  for (const path of ["/unknown", "/unknown/nested"]) {
     const result = await get(path, 404);
     assert.equal(result.success, false);
     assert.equal(result.error.code, "NOT_FOUND");

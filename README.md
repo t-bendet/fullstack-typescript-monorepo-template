@@ -72,7 +72,7 @@ See the [implementation guide](docs/architecture.md) to trace a request and [add
 
 Install with the frozen lockfile and run `pnpm build` on the target platform so Prisma packages the matching native query engine. Keep the workspace dependencies and generated database output available to the API. Configure the server environment at runtime, set `NODE_ENV=production`, review the database target and apply schema changes separately. Start the built API with `pnpm prod:server`. Check `GET /api/v1/health` after startup. Use a static host for the client. Vite preview is for local checks.
 
-**Breaking change for proxy deployments.** The server used to trust one hop. By default it now trusts none (`TRUST_PROXY_HOPS=0`) and uses the socket address and protocol. Behind a proxy, set this to the exact number of trusted hops, for example `1` for a single TLS terminator. Use decimal digits only and stay within the JavaScript safe integer range. Without this setting, clients behind a proxy share its rate limits.
+By default the server trusts no proxy hops (`TRUST_PROXY_HOPS=0`) and uses the socket address and protocol. Behind a proxy, set this to the exact number of trusted hops, for example `1` for a single TLS terminator. Use decimal digits only and stay within the JavaScript safe integer range. Without this setting, clients behind a proxy share its rate limits.
 
 Block direct access to the backend and require the same hop count on every path. The edge must overwrite incoming `X-Forwarded-For` and `X-Forwarded-Proto` with the client address and original protocol. Subsequent trusted proxies must append the previous hop's address and preserve the original protocol. A shorter path or unsanitized headers can let clients spoof these values.
 
@@ -82,10 +82,6 @@ Use HTTPS for both public endpoints. Production sets and clears the HTTP-only se
 
 The server rejects unlisted origins before handling requests, even for form posts that skip preflight. Keep `null` off the allowlist because unrelated sandboxed pages can share that origin. Requests without an Origin header are allowed for non-browser clients. This check relies on browsers sending the header and on proxies preserving it. It cannot protect against compromised trusted sites or replace authentication. Consider CSRF tokens for sensitive writes.
 
-## Upgrading
-
-The former cart and category endpoints now return 404. Remove requests to them and imports of their shared paths, schemas, types, helpers and error codes. Review the [breaking schema change](packages/database/README.md#breaking-schema-change) before updating an existing database. Removing demo provisioning does not revoke existing credentials.
-
 ## License
 
-MIT. See [source attribution](docs/attribution.md).
+[MIT](LICENSE). See [source attribution](docs/attribution.md).

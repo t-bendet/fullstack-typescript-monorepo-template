@@ -21,11 +21,9 @@ Follow the [local setup](../../README.md#run-locally) to install dependencies an
 3. On a database you control, check the target and run `pnpm --filter @repo/database studio` locally. Open `User`, match the verified ID and email, change only `role` to `ADMIN`, save and close Studio.
 4. Have the administrator sign in again and confirm that `GET /api/v1/users/me` returns the new role.
 
-## Breaking schema change
+## Existing databases
 
-The Prisma client now exposes only the `User` model and `ROLE` enum. The former commerce models, embedded types and user cart relation are gone. Back up existing data and plan any collection or index cleanup separately. Do not assume schema changes delete existing collections.
-
-Removing the seed scripts **does not revoke existing demo credentials**. Audit old accounts, including administrators, and disable unwanted accounts or rotate their credentials before exposing an upgraded deployment.
+Back up data before changing the schema. Review collections and indexes separately when removing a model. Audit existing accounts and administrator access before deploying against a reused database.
 
 ## Build and use
 
