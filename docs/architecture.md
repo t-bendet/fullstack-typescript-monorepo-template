@@ -25,9 +25,9 @@ In the browser, [request](../apps/client/src/lib/api-client.ts) accepts a respon
 
 ## Sessions and carts
 
-[Session data](../apps/client/src/features/session.ts) is either a public user or null. The router loads it alongside category prefetching. [Session changes](../apps/client/src/features/auth/api/mutations.ts) run in sequence. They cancel older session reads and discard previous cart queries. A [cart mutation](../apps/client/src/features/cart/api/cart.ts) only updates the cache if the initiating session is still current. Each cart cache key includes the user ID or the guest identity.
+[Session data](../apps/client/src/features/session.ts) is either a public user or null. The router loads it alongside category prefetching. [Session changes](../apps/client/src/features/session-change.ts) run in sequence. On success they cancel older session reads, cancel and remove queries under `privateQueryKey`, and store the new session. Public queries survive. A [cart mutation](../apps/client/src/features/cart/api/cart.ts) only updates the cache if the initiating session is still current. Each cart cache key includes the user ID or the guest identity.
 
-The [guest cart](../apps/client/src/features/cart/api/local-cart.ts) reads saved items from browser storage. It uses product IDs for item changes. Server carts use cart item IDs. Both use the [cart contract](../packages/domain/src/cart.ts) to combine repeated IDs and compute totals. The [server merge](../apps/server/src/cart/service.ts) increments quantities in a transaction. A direct add rejects a missing product. Sync skips discontinued products so a saved cart can still transfer.
+The [guest cart](../apps/client/src/features/cart/api/local-cart.ts) reads saved items from browser storage. It uses product IDs for item changes. Server carts use cart item IDs. Both use the [cart contract](../packages/domain/src/cart.ts) to combine repeated IDs and compute totals. The [server merge](../apps/server/src/cart/service.ts) increments quantities in a transaction. A direct add rejects a missing product. Authentication leaves guest storage untouched. The mounted storefront reads the cart for the current session independently.
 
 ## Build boundaries
 

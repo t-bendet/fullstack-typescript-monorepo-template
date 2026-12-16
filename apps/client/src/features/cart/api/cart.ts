@@ -12,14 +12,14 @@ import type {
 } from "@repo/domain";
 import { localCart } from "./local-cart";
 import { serverCart } from "./server-cart";
-import { cartKey } from "./cart-session";
+import { privateQueryKey } from "@/features/session-change";
 
 type CartSource = typeof localCart | typeof serverCart;
 
 function useCartSource() {
   const { data: user } = useSuspenseQuery(sessionQuery);
   return {
-    queryKey: [...cartKey, user?.id ?? null],
+    queryKey: [...privateQueryKey, "cart", user?.id ?? null],
     source: user ? serverCart : localCart,
   };
 }

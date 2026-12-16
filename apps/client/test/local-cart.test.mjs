@@ -54,25 +54,6 @@ test("guest cart reads existing items, recomputes totals and keeps an item's ide
   assert.equal(localCart.read().itemCount, 0);
 });
 
-test("a failed merge can be retried and a successful merge clears the transferred cart", async () => {
-  localCart.add(item);
-  await assert.rejects(
-    localCart.transfer(async () => {
-      throw new Error("Offline");
-    }),
-    /Offline/,
-  );
-  assert.equal(localCart.read().itemCount, 2);
-  let sent;
-  await localCart.transfer(async (input) => {
-    sent = input;
-  });
-  assert.deepEqual(sent, {
-    items: [{ productId: item.productId, quantity: 2 }],
-  });
-  assert.equal(localCart.read().itemCount, 0);
-});
-
 test("corrupt or unavailable browser storage does not break the navigation cart", () => {
   globalThis.localStorage.setItem("audiophile_cart", "invalid JSON");
   assert.equal(localCart.read().itemCount, 0);
@@ -90,26 +71,7 @@ test("corrupt or unavailable browser storage does not break the navigation cart"
   assert.equal(localCart.read().itemCount, 0);
 });
 
-test("a transfer preserves new items and quantities added while the request is pending", async () => {
-  localCart.add(item);
-  const pending = Promise.withResolvers();
-  const transfer = localCart.transfer(() => pending.promise);
-  localCart.add({ ...item, quantity: 1 });
-  localCart.add(other);
-  pending.resolve();
-  await transfer;
-  const { items } = localCart.read();
-  assert.equal(items.length, 2);
-  assert.deepEqual(
-    new Map(items.map(({ productId, quantity }) => [productId, quantity])),
-    new Map([
-      [item.productId, 1],
-      [other.productId, 2],
-    ]),
-  );
-});
-
-test("a saved cart transfers mixed-case IDs for one product as a single quantity", async () => {
+test("a saved cart combines mixed-case IDs for one product", () => {
   globalThis.localStorage.setItem(
     "audiophile_cart",
     JSON.stringify({
@@ -122,12 +84,4 @@ test("a saved cart transfers mixed-case IDs for one product as a single quantity
   const cart = localCart.read();
   assert.equal(cart.items.length, 1);
   assert.equal(cart.subtotal, 225);
-  const requests = [];
-  await localCart.transfer(async (input) => {
-    requests.push(input);
-  });
-  assert.deepEqual(requests, [
-    { items: [{ productId: item.productId, quantity: 3 }] },
-  ]);
-  assert.equal(localCart.read().itemCount, 0);
 });

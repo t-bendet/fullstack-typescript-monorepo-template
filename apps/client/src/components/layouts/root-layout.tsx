@@ -1,4 +1,5 @@
-import { authMutationKey, sessionQuery } from "@/features/session";
+import { authMutationKey } from "@/features/session-change";
+import { sessionQuery } from "@/features/session";
 import { useIsFetching, useIsMutating } from "@tanstack/react-query";
 import { Outlet, ScrollRestoration } from "react-router";
 import LoadingSpinner from "../ui/loading-spinner";

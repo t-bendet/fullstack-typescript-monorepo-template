@@ -1,4 +1,4 @@
-import { cartKey, transferGuestCart } from "@/features/cart/api/cart-session";
+import { sessionChangeOptions } from "@/features/session-change";
 import { request } from "@/lib/api-client";
 import {
   apiPaths,
@@ -9,23 +9,11 @@ import {
   UserDTOResponseSchema,
 } from "@repo/domain";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { authMutationKey, sessionQuery } from "@/features/session";
 
 function useSessionChange<T>(
   mutationFn: (input: T) => Promise<UserDTO | null>,
 ) {
-  const client = useQueryClient();
-  return useMutation({
-    mutationKey: authMutationKey,
-    scope: { id: "session" },
-    mutationFn,
-    async onSuccess(user) {
-      if (user) await transferGuestCart();
-      await client.cancelQueries({ queryKey: sessionQuery.queryKey });
-      client.removeQueries({ queryKey: cartKey });
-      client.setQueryData(sessionQuery.queryKey, user);
-    },
-  });
+  return useMutation(sessionChangeOptions(useQueryClient(), mutationFn));
 }
 
 export const useLogin = () =>

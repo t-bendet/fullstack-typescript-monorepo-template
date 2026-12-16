@@ -5,9 +5,10 @@ import {
   UserDTOResponseSchema,
 } from "@repo/domain";
 import { queryOptions } from "@tanstack/react-query";
+import { sessionKey } from "./session-change";
 
 export const sessionQuery = queryOptions({
-  queryKey: ["session"],
+  queryKey: sessionKey,
   async queryFn({ signal }) {
     const { isAuthenticated } = await request(AuthCheckStatusResponseSchema, {
       url: apiPaths.authStatus,
@@ -18,5 +19,3 @@ export const sessionQuery = queryOptions({
   },
   staleTime: Infinity,
 });
-
-export const authMutationKey = ["auth"] as const;
