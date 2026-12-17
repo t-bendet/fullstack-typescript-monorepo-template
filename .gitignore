@@ -25,3 +25,6 @@ yarn-error.log*
 
 .turbo
 packages/database/generated
+
+# Claude Code personal settings
+.claude/settings.local.json
