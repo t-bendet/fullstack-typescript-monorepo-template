@@ -68,6 +68,14 @@ Run pnpm from the repository root.
 
 See the [implementation guide](docs/architecture.md) to trace a request and [add a feature](docs/architecture.md#add-a-feature). The [database guide](packages/database/README.md) covers Studio, schema changes and destructive resets.
 
+## Coding agents
+
+[AGENTS.md](AGENTS.md) is the shared guide for coding agents. `CLAUDE.md` imports it for Claude Code, and the [Copilot instructions](.github/copilot-instructions.md) point to it.
+
+The shared [Claude Code settings](.claude/settings.json) pre-approve the lint, type-check, test, build, generate and format commands, and keep Claude's file tools out of local `.env` files. `.env.example` files stay readable. Hooks in `.claude/hooks` block hand edits to `pnpm-lock.yaml` and commands that reset a database, so run resets yourself. They also run Prettier on TypeScript and Markdown files that Claude edits. The hooks need Node.js, and formatting is skipped until `pnpm install` has run.
+
+In Claude Code, `/verify` runs the workspace checks and `/new-feature <description>` scaffolds a feature following the [feature workflow](docs/architecture.md#add-a-feature). Put personal settings in `.claude/settings.local.json`, which Git ignores. If you rename scripts, update the allowed commands in the settings and the skills in `.claude/skills`. To remove Claude Code support, delete `CLAUDE.md` and `.claude/`.
+
 ## Deployment
 
 Install with the frozen lockfile and run `pnpm build` on the target platform so Prisma packages the matching native query engine. Keep the workspace dependencies and generated database output available to the API. Configure the server environment at runtime, set `NODE_ENV=production`, review the database target and apply schema changes separately. Start the built API with `pnpm prod:server`. Check `GET /api/v1/health` after startup. Use a static host for the client. Vite preview is for local checks.
